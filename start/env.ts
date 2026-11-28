@@ -27,6 +27,14 @@ export default await Env.create(new URL('../', import.meta.url), {
 
   /*
   |----------------------------------------------------------
+  | URL pública do app (ex.: https://nossolar.example), usada no QR do
+  | convite. Sem ela, vale a origem da requisição.
+  |----------------------------------------------------------
+  */
+  APP_URL: Env.schema.string.optional({ format: 'url', tld: false, protocol: true }),
+
+  /*
+  |----------------------------------------------------------
   | Variables for configuring session package
   |----------------------------------------------------------
   */

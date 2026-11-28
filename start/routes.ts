@@ -24,6 +24,7 @@ const RoomPhotosController = () => import('#controllers/room_photos_controller')
 
 // Ids nas rotas são sempre numéricos; outra coisa já dá 404.
 router.where('id', router.matchers.number())
+const InvitesController = () => import('#controllers/invites_controller')
 
 /*
 | Visitante: só quem não está logado. Logado vai para o painel.
@@ -37,6 +38,13 @@ router
     router.post('/entrar', [SessionsController, 'store'])
   })
   .use(middleware.guest())
+
+/*
+| Entrada pelo convite (D08): aberta a quem não está logado. Quem já está logado
+| vê, na própria tela, que precisa sair antes.
+*/
+router.get('/convite/:token', [InvitesController, 'show']).as('invite.show')
+router.post('/convite/:token', [InvitesController, 'store']).as('invite.store')
 
 /*
 | App: tudo exige login. Rotas novas entram neste grupo.
@@ -80,5 +88,6 @@ router
 
     router.get('/fotos/:id', [RoomPhotosController, 'show']).as('photos.show')
     router.delete('/fotos/:id', [RoomPhotosController, 'destroy']).as('photos.destroy')
+    router.get('/convite', [InvitesController, 'index']).as('invite')
   })
   .use(middleware.auth())

@@ -102,3 +102,19 @@ registra aqui, no formato abaixo, em vez de mudar `decisoes.md`.
 - Escolha provisória: o mês está fechado quando existe fechamento da conta e do mês com
   `reopened_at` vazio. A T6 precisa limpar `reopened_at` ao fechar de novo um mês reaberto.
 - Onde mudar: `closedMonthsByAccount` em `app/utils/account_queries.ts`.
+
+### P13. Quando o convite é gerado (tarefa T2)
+- Situação: D08 não diz se o convite nasce ao abrir a tela ou por um botão. O banco só guarda o
+  hash, então um convite antigo não pode ser reexibido.
+- Escolha provisória: abrir `/convite` (GET) já gera um convite novo e expira o anterior; "Gerar
+  outro" recarrega a rota. Só um convite vale por vez por casal.
+- Onde mudar: `InvitesController.index` (`app/controllers/invites_controller.ts`); para separar em
+  um botão, trocar por um `POST` e uma tela inicial sem QR.
+
+### P14. Convite para quem já está logado e nome exibido (tarefa T2)
+- Situação: a spec não diz o que fazer se uma pessoa já logada abre um convite, nem qual nome
+  aparece em "convidado(a) para o casal de ...".
+- Escolha provisória: quem já está logado só vê que precisa sair antes (nesta versão, só conta nova
+  entra por convite). O nome exibido é o nome de quem gerou o convite, sem e-mail; sem nome, "seu
+  par". Convite recusado volta à própria tela do convite com a mensagem do motivo.
+- Onde mudar: `InvitesController.show` e `inertia/pages/convite_entrada.tsx`.

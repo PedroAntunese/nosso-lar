@@ -1,6 +1,6 @@
 import { Link, usePage } from '@inertiajs/react'
 import type { SharedProps } from '@adonisjs/inertia/types'
-import { Heart, LogOut } from 'lucide-react'
+import { Heart, LogOut, QrCode } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 
 /**
@@ -64,6 +64,16 @@ export function AccountMenu() {
             <p className="truncate text-sm font-semibold">{user.fullName ?? user.email}</p>
             <p className="truncate text-xs text-muted">{user.email}</p>
           </div>
+          {!together && (
+            <Link
+              href="/convite"
+              role="menuitem"
+              className="flex min-h-11 w-full items-center gap-2 rounded-xl px-3 text-sm font-medium text-ink hover:bg-surface-2"
+            >
+              <QrCode className="size-4" aria-hidden />
+              Convidar parceiro(a)
+            </Link>
+          )}
           <Link
             href="/sair"
             method="post"
