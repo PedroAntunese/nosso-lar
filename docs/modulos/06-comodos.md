@@ -12,7 +12,7 @@ acompanhar o que já foi comprado.
 - O casal cria cômodos livremente (ex.: Cozinha, Quarto, Sala).
 - Cada cômodo tem **itens ou serviços livres** (D18), com:
   - nome e tipo (`item` ou `serviço`);
-  - **foto** (opcional), guardada em disco e servida por rota autenticada (D03);
+  - até **3 fotos** (opcionais), guardadas em disco e servidas por rota autenticada (D03, D29);
   - **prioridade** (alta, média, baixa);
   - **link do produto** (opcional);
   - **valor opcional**;
@@ -28,15 +28,31 @@ acompanhar o que já foi comprado.
 
 - `rooms`: `id`, `couple_id`, `name`, `position`, timestamps
 - `room_items`: `id`, `room_id`, `kind` (`product` | `service`), `name`, `priority`
-  (`high` | `medium` | `low`), `product_url`, `amount_cents` (nulo), `photo_path` (nulo),
-  `purchased_at` (nulo), `chosen_quote_id` (nulo), timestamps
+  (`high` | `medium` | `low`), `product_url`, `amount_cents` (nulo), `purchased_at` (nulo),
+  `chosen_quote_id` (nulo, sem chave estrangeira), timestamps
 - `room_item_quotes`: `id`, `room_item_id`, `supplier`, `amount_cents`, `url`, `note`, timestamps
+- `room_item_photos`: `id`, `room_item_id`, `path` (nome do arquivo em `storage/uploads/`),
+  `position`, timestamps
 
-## Telas
+## Telas e rotas
 
-- Lista de cômodos com barra de progresso
-- Cômodo: itens agrupados por prioridade, filtro pendente/comprado
-- Item: foto, link, orçamentos lado a lado com o menor destacado
+Tudo exige login e é filtrado pelo casal; registro de outro casal responde 404.
+
+- `/comodos`: lista com barra de progresso e progresso geral no topo. O lápis liga o modo de
+  edição: subir/descer (`POST /comodos/:id/mover`), renomear (`PATCH /comodos/:id`) e excluir
+  (`DELETE /comodos/:id`, com confirmação que diz quantos itens serão apagados, D30). Criar:
+  `POST /comodos`.
+- `/comodos/:id`: itens agrupados por prioridade (alta, média, baixa), filtro todos/pendentes/
+  comprados no próprio navegador; cria item em `POST /comodos/:id/itens`.
+- `/itens/:id`: dados do item (editar `PATCH`, excluir `DELETE`), comprar (`POST .../comprar`,
+  com `quoteId` opcional) e desfazer (`POST .../desfazer-compra`), fotos (`POST .../fotos`,
+  `DELETE /fotos/:id`) e orçamentos lado a lado, com o menor destacado (`POST .../orcamentos`,
+  `PATCH` e `DELETE /orcamentos/:id`).
+- `GET /fotos/:id`: serve a foto, só se o item for do casal logado.
+
+Detalhes e suposições provisórias: P05 a P08 em [pontos-em-aberto.md](../pontos-em-aberto.md).
+Regras puras em `app/services/room_progress.ts`; fotos em `app/services/photo_storage.ts`;
+exclusão em cascata (linhas e arquivos) em `app/services/room_deletion.ts`.
 
 ## Decisões aplicadas
 

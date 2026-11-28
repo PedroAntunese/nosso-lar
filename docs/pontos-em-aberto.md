@@ -41,3 +41,35 @@ registra aqui, no formato abaixo, em vez de mudar `decisoes.md`.
 - Escolha provisória: o cadastro exige o nome (2 a 80 caracteres); sem nome, o avatar usa a
   primeira letra do e-mail.
 - Onde mudar: `signupValidator` em `app/validators/auth.ts` e `app/utils/initials.ts`.
+
+### P05. Arredondamento do progresso dos cômodos (tarefa T5)
+- Situação: D19 define progresso como % de itens comprados, mas não diz como arredondar.
+- Escolha provisória: arredonda para o inteiro mais próximo, e só mostra 100% quando todos os itens
+  estão comprados (199 de 200 aparece como 99%). Cômodo sem itens mostra 0%. O progresso geral soma
+  os itens de todos os cômodos, sem tirar média das porcentagens.
+- Onde mudar: `progressOf` em `app/services/room_progress.ts`.
+
+### P06. Valor pago ao comprar um item (tarefa T5)
+- Situação: a spec diz que, ao escolher um orçamento, "o valor pago passa a ser o dele".
+- Escolha provisória: o valor do item (`amount_cents`) não é sobrescrito; o valor pago é calculado:
+  o do orçamento escolhido, ou, sem orçamento escolhido, o valor do próprio item. Se o orçamento
+  escolhido for excluído depois, o item continua comprado, sem escolha, e volta a valer o valor do
+  item. "Desfazer compra" limpa a data e a escolha. Nenhum desses valores entra em contas ou meta.
+- Onde mudar: `paidAmount` em `app/services/room_progress.ts` e `RoomItemsController.purchase`.
+
+### P07. Regras das fotos e dos valores dos cômodos (tarefa T5)
+- Situação: D29 fixa limites, mas não detalha formato de saída, link e valor mínimo.
+- Escolha provisória: a foto é validada pelo conteúdo (não pela extensão), tem a orientação EXIF
+  corrigida e é regravada no mesmo formato (JPG, PNG ou WebP), sem ampliar fotos pequenas. Links
+  só aceitam `http://` e `https://`. Valores de item e de orçamento precisam ser maiores que zero e
+  menores que R$ 100 milhões. O menor orçamento só é destacado quando há 2 ou mais; empate destaca
+  todos os empatados.
+- Onde mudar: `app/services/photo_storage.ts`, `app/validators/room.ts` e `lowestQuoteIds` em
+  `app/services/room_progress.ts`.
+
+### P08. Onde ficam as fotos e o backup (tarefa T5)
+- Situação: D03 diz "disco local", sem pasta nem política de backup.
+- Escolha provisória: `storage/uploads/` na raiz do projeto (no `.gitignore`), com nome aleatório
+  (UUID) por arquivo. Os testes usam `storage/uploads-test/`. O backup do app precisa incluir
+  `storage/` junto com `tmp/db.sqlite3`.
+- Onde mudar: `uploadsDir` em `app/services/photo_storage.ts`.
