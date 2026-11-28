@@ -21,8 +21,30 @@ nunca é excluída; se um dia for, os lançamentos e fechamentos vão junto (`ON
 
 ## Telas
 
-- Lista de contas com saldo atual e status do último mês (aberto ou fechado)
-- Detalhe da conta: lançamentos por mês e histórico de fechamentos
+- `/contas`: lista de contas ativas (cartão com saldo e último mês fechado), total, botão
+  "Adicionar conta" e seção recolhida "Arquivadas".
+- `/contas/nova` e `/contas/<id>/editar`: nome, instituição, cor (3 gradientes), saldo inicial e
+  mês de início. Com mês fechado, saldo inicial e mês de início ficam travados (D21).
+- `/contas/<id>`: cartão da conta, "Novo lançamento" e, por mês, totais por tipo, situação
+  (aberto ou fechado) e os lançamentos. Aparecem o mês atual, os meses com lançamentos e os
+  meses fechados. Também arquiva (com saldo zero) e desarquiva.
+
+Rotas: `GET /contas`, `GET /contas/nova`, `POST /contas`, `GET /contas/:id`,
+`GET /contas/:id/editar`, `PUT /contas/:id`, `POST /contas/:id/arquivar`,
+`POST /contas/:id/desarquivar`. Conta de outro casal responde 404.
+
+## Regras de edição e arquivamento
+
+Funções puras em `app/services/account_rules.ts`:
+
+- `checkAccountUpdate`: saldo inicial e mês de início só mudam sem mês fechado; o início não pode
+  ficar depois do lançamento mais antigo; o novo saldo inicial não pode deixar o saldo negativo;
+  conta arquivada não é editada (P11).
+- `checkArchive`: só arquiva com saldo zero (D25).
+
+O extrato por mês é `buildStatement` em `app/services/account_statement.ts`. O saldo de cada
+conta vem de `computeBalance`, somando os lançamentos agrupados por tipo
+(`app/utils/account_queries.ts`).
 
 ## Decisões aplicadas
 

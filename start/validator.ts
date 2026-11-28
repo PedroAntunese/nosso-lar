@@ -19,7 +19,7 @@ vine.messagesProvider = new SimpleMessagesProvider(
     'maxLength': 'O campo {{ field }} deve ter no máximo {{ max }} caracteres.',
     'number': 'O campo {{ field }} deve ser um número.',
     'url': 'Informe um link completo, começando com http:// ou https://.',
-    'enum': 'Escolha uma opção válida para {{ field }}.',
+    'enum': 'Escolha uma opção válida em {{ field }}.',
     'positive': 'O campo {{ field }} deve ser maior que zero.',
     'withoutDecimals': 'O campo {{ field }} deve ser um número inteiro.',
     'database.unique': 'Já existe uma conta com este {{ field }}.',
@@ -38,5 +38,12 @@ vine.messagesProvider = new SimpleMessagesProvider(
     quoteId: 'orçamento',
     email: 'e-mail',
     password: 'senha',
+    institution: 'instituição',
+    color: 'cor',
+    openingBalance: 'saldo inicial',
+    trackingSince: 'mês de início',
+    accountId: 'conta',
+    type: 'tipo',
+    occurredOn: 'data',
   }
 )

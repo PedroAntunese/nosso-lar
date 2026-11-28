@@ -28,8 +28,29 @@ validação de saldo negativo (D23) são funções puras em `app/services/accoun
 
 ## Telas
 
-- Formulário rápido: conta, tipo, valor, data (padrão hoje), observação
-- Lista por conta e mês, com totais por tipo
+- Folha que sobe de baixo (`inertia/components/entry_sheet.tsx`): conta, tipo, valor (aceita
+  `1.234,56`), data (padrão hoje) e observação. Abre pelos botões Aporte, Rendimento e Saque do
+  painel (tipo já escolhido) e pelo detalhe da conta. Ao editar, a conta não muda e há "Excluir
+  lançamento" com confirmação.
+- Lista por conta e mês, com totais por tipo, no detalhe da conta (`/contas/<id>`). Linhas de mês
+  fechado não abrem para edição.
+
+Rotas: `POST /lancamentos`, `PUT /lancamentos/:id`, `DELETE /lancamentos/:id`. Lançamento ou
+conta de outro casal responde 404.
+
+## Regras no servidor
+
+`checkEntryOperation` (`app/services/entry_rules.ts`, função pura), nesta ordem:
+
+1. conta arquivada bloqueia tudo (D25);
+2. o mês do lançamento antigo (editar, excluir) e o do novo (criar, editar) precisam estar
+   abertos (D14), consultando `monthly_closures` sem `reopened_at` (P12);
+3. a data do lançamento novo não pode ser anterior ao mês de início da conta (D21);
+4. o saldo depois da operação não pode ficar negativo (D23, P09).
+
+O valor chega como texto em reais, é lido por `parseBRL` e gravado em centavos inteiros
+(`app/validators/entry.ts`). Bloqueios voltam como erro no campo `occurredOn` (mês fechado ou data
+antes do início), `amount` (saldo) ou `form` (conta arquivada).
 
 ## Decisões aplicadas
 

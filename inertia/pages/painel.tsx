@@ -8,24 +8,29 @@ import {
   Sprout,
   type LucideIcon,
 } from 'lucide-react'
-import { useRef, useState } from 'react'
+import { useCallback, useRef, useState } from 'react'
 import type DashboardController from '#controllers/dashboard_controller'
 import { AccountMenu } from '~/components/account_menu'
 import { AccountCard } from '~/components/account_card'
 import { AppShell, SectionHeader } from '~/components/app_shell'
 import { EntryRow } from '~/components/entry_row'
+import { EntrySheet, type SheetTarget } from '~/components/entry_sheet'
 import { formatBRL, monthLabel } from '~/lib/format'
 
 type Props = InferPageProps<DashboardController, 'index'>
 
-const ACTIONS: { label: string; icon: LucideIcon }[] = [
-  { label: 'Aporte', icon: ArrowDownLeft },
-  { label: 'Rendimento', icon: Sprout },
-  { label: 'Saque', icon: ArrowUpRight },
+const ACTIONS: { label: string; icon: LucideIcon; type?: 'deposit' | 'yield' | 'withdrawal' }[] = [
+  { label: 'Aporte', icon: ArrowDownLeft, type: 'deposit' },
+  { label: 'Rendimento', icon: Sprout, type: 'yield' },
+  { label: 'Saque', icon: ArrowUpRight, type: 'withdrawal' },
   { label: 'Fechar mês', icon: CalendarCheck },
 ]
 
 export default function Painel({ totalCents, accounts, goal, recentEntries }: Props) {
+  const [sheet, setSheet] = useState<SheetTarget | null>(null)
+  const closeSheet = useCallback(() => setSheet(null), [])
+  const noAccounts = accounts.length === 0
+
   return (
     <AppShell>
       <Head title="Painel" />
@@ -62,14 +67,26 @@ export default function Painel({ totalCents, accounts, goal, recentEntries }: Pr
         </p>
       </section>
 
-      <AccountCarousel accounts={accounts} />
+      {noAccounts ? (
+        <Link
+          href="/contas/nova"
+          className="mt-6 flex h-32 flex-col items-center justify-center gap-1 rounded-3xl border border-dashed border-line text-center hover:border-accent/60"
+        >
+          <span className="text-sm font-semibold">Crie sua primeira conta</span>
+          <span className="text-xs text-muted">Depois é só lançar aportes e rendimentos.</span>
+        </Link>
+      ) : (
+        <AccountCarousel accounts={accounts} />
+      )}
 
       <section aria-label="Ações rápidas" className="mt-7 grid grid-cols-4 gap-2">
-        {ACTIONS.map(({ label, icon: Icon }) => (
+        {ACTIONS.map(({ label, icon: Icon, type }) => (
           <button
             key={label}
             type="button"
-            className="group flex flex-col items-center gap-2 text-xs font-medium text-muted hover:text-ink"
+            disabled={Boolean(type) && noAccounts}
+            onClick={type ? () => setSheet({ type }) : undefined}
+            className="group flex flex-col items-center gap-2 text-xs font-medium text-muted hover:text-ink disabled:opacity-40"
           >
             <span className="flex size-14 items-center justify-center rounded-full border border-line bg-surface-2 text-ink transition-colors group-hover:border-accent/60">
               <Icon className="size-5" aria-hidden />
@@ -91,12 +108,18 @@ export default function Painel({ totalCents, accounts, goal, recentEntries }: Pr
             </Link>
           }
         />
-        <ul>
-          {recentEntries.map((entry) => (
-            <EntryRow key={entry.id} entry={entry} />
-          ))}
-        </ul>
+        {recentEntries.length === 0 ? (
+          <p className="text-sm text-muted">Nenhum lançamento ainda.</p>
+        ) : (
+          <ul>
+            {recentEntries.map((entry) => (
+              <EntryRow key={entry.id} entry={entry} />
+            ))}
+          </ul>
+        )}
       </section>
+
+      {sheet && <EntrySheet target={sheet} accounts={accounts} onClose={closeSheet} />}
     </AppShell>
   )
 }
@@ -121,7 +144,12 @@ function AccountCarousel({ accounts }: { accounts: Props['accounts'] }) {
         className="scrollbar-none -mx-5 flex snap-x snap-mandatory gap-3 overflow-x-auto scroll-px-5 px-5"
       >
         {accounts.map((account) => (
-          <AccountCard key={account.id} account={account} className="w-[82%] shrink-0 snap-start" />
+          <AccountCard
+            key={account.id}
+            account={account}
+            href={`/contas/${account.id}`}
+            className="w-[82%] shrink-0 snap-start"
+          />
         ))}
       </div>
       <div className="mt-1 flex justify-center">

@@ -44,6 +44,29 @@
   }
 }
 
+/* Folha de lançamento (entry_sheet.tsx): sobe de baixo; sem animação se o aparelho pedir. */
+@keyframes sheet-up {
+  from {
+    transform: translateY(100%);
+  }
+}
+
+@keyframes sheet-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .sheet-panel {
+    animation: sheet-up 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .sheet-backdrop {
+    animation: sheet-fade 0.2s ease-out;
+  }
+}
+
 @layer base {
   html {
     color-scheme: dark;
