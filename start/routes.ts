@@ -23,6 +23,7 @@ const RoomItemsController = () => import('#controllers/room_items_controller')
 const RoomQuotesController = () => import('#controllers/room_quotes_controller')
 const RoomPhotosController = () => import('#controllers/room_photos_controller')
 const ClosuresController = () => import('#controllers/closures_controller')
+const ExportsController = () => import('#controllers/exports_controller')
 
 // Ids nas rotas são sempre numéricos; outra coisa já dá 404.
 router.where('id', router.matchers.number())
@@ -76,6 +77,7 @@ router
     router.get('/evolucao', [EvolutionController, 'index']).as('evolution')
     router.get('/meta', [GoalsController, 'show']).as('goal')
     router.put('/meta', [GoalsController, 'save']).as('goal.save')
+    router.get('/exportar', [ExportsController, 'download']).as('export')
     router.get('/comodos', [RoomsController, 'index']).as('rooms')
     router.post('/comodos', [RoomsController, 'store']).as('rooms.store')
     router.get('/comodos/:id', [RoomsController, 'show']).as('rooms.show')

@@ -1,7 +1,7 @@
 import { Head, Link } from '@inertiajs/react'
 import type { InferPageProps } from '@adonisjs/inertia/types'
-import { ArrowDownLeft, ChevronDown, Search, Sprout } from 'lucide-react'
-import { useMemo, useState } from 'react'
+import { ArrowDownLeft, ChevronDown, Download, Ellipsis, Search, Sprout } from 'lucide-react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import type EvolutionController from '#controllers/evolution_controller'
 import { AppShell, ScreenHeader, SectionHeader } from '~/components/app_shell'
 import { AreaChart, type ChartPoint } from '~/components/area_chart'
@@ -22,11 +22,67 @@ type TypeFilter = 'all' | 'deposit' | 'yield' | 'withdrawal'
 /** Lançamentos mostrados de cada vez, para a lista não ficar longa demais. */
 const PAGE_SIZE = 50
 
+/** Menu "…" da tela: por enquanto só baixa a planilha com os dados do casal (D20). */
+function MoreMenu() {
+  const [open, setOpen] = useState(false)
+  const rootRef = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    if (!open) return
+    function close(event: MouseEvent | KeyboardEvent) {
+      if (event instanceof KeyboardEvent) {
+        if (event.key === 'Escape') setOpen(false)
+      } else if (!rootRef.current?.contains(event.target as Node)) {
+        setOpen(false)
+      }
+    }
+    document.addEventListener('mousedown', close)
+    document.addEventListener('keydown', close)
+    return () => {
+      document.removeEventListener('mousedown', close)
+      document.removeEventListener('keydown', close)
+    }
+  }, [open])
+
+  return (
+    <div ref={rootRef} className="relative">
+      <button
+        type="button"
+        aria-label="Mais opções"
+        aria-expanded={open}
+        aria-haspopup="menu"
+        onClick={() => setOpen((value) => !value)}
+        className="flex size-11 items-center justify-center rounded-full hover:bg-surface-2"
+      >
+        <Ellipsis className="size-5" aria-hidden />
+      </button>
+      {open && (
+        <div
+          role="menu"
+          className="absolute top-12 right-0 z-30 w-56 rounded-2xl border border-line bg-surface p-2 shadow-xl"
+        >
+          {/* Link comum (não Inertia): é um download de arquivo, não uma tela. */}
+          <a
+            href="/exportar"
+            role="menuitem"
+            download
+            onClick={() => setOpen(false)}
+            className="flex min-h-11 w-full items-center gap-2 rounded-xl px-3 text-sm font-medium text-ink hover:bg-surface-2"
+          >
+            <Download className="size-4" aria-hidden />
+            Exportar planilha
+          </a>
+        </div>
+      )}
+    </div>
+  )
+}
+
 export default function Evolucao({ hasAccounts, history, entries }: Props) {
   return (
     <AppShell>
       <Head title="Evolução" />
-      <ScreenHeader title="Evolução" backHref="/" />
+      <ScreenHeader title="Evolução" backHref="/" action={<MoreMenu />} />
 
       {hasAccounts ? (
         <Content history={history} entries={entries} />
