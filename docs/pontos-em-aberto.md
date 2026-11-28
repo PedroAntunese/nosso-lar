@@ -159,3 +159,32 @@ registra aqui, no formato abaixo, em vez de mudar `decisoes.md`.
   diz a spec); a diferença gravada fica no fechamento. O saldo exibido da conta continua sendo a
   soma dos lançamentos (D09), então pode destoar do banco por até R$ 0,05 por mês fechado.
 - Onde mudar: `openingBalanceFor` em `app/services/closure_flow.ts`.
+
+### P30. Fechamentos reabertos ficam fora da exportação (tarefa T8)
+- Situação: D20 não diz se a aba Fechamentos leva meses que foram reabertos.
+- Escolha provisória: só entram fechamentos em vigor (`reopened_at` vazio, como em P12). Um mês
+  reaberto não está fechado e seus totais gravados ficam desatualizados até fechar de novo (P22).
+- Onde mudar: consulta de `MonthlyClosure` em `app/controllers/exports_controller.ts`.
+
+### P31. Valor do lançamento e do item na planilha (tarefa T8)
+- Situação: a spec manda a coluna "valor" nas abas Lançamentos e Cômodos, sem dizer o sinal do
+  saque nem se o valor do item é o cadastrado ou o pago.
+- Escolha provisória: Lançamentos leva o valor positivo, igual ao app, e a coluna Tipo diz se é
+  aporte, rendimento ou saque (somar por tipo com SOMASE). Cômodos leva o valor cadastrado do item
+  (`amount_cents`), vazio quando não há; os orçamentos têm aba própria.
+- Onde mudar: `entriesSheet` e `roomsSheet` em `app/services/export_rows.ts`.
+
+### P32. Contas arquivadas e "já investido" na exportação (tarefa T8)
+- Situação: a spec não diz se contas arquivadas saem no arquivo.
+- Escolha provisória: saem na aba Contas, com "Arquivada = Sim" (a exportação é um backup e o
+  histórico fica, D25). Seus lançamentos e fechamentos também saem. "Já investido" na aba Meta
+  segue D22: só contas ativas.
+- Onde mudar: `accountsSheet` e `investedCents` em `app/services/export_rows.ts`.
+
+### P33. Colunas de data, hora e meta sem cadastro (tarefa T8)
+- Situação: a spec manda datas como data da planilha, mas não cobre mês nem hora, nem a Meta sem
+  cadastro.
+- Escolha provisória: o mês (Fechamentos, data-alvo da Meta) vira o dia 1 com formato `mm/aaaa`;
+  "Fechado em" vira data e hora (`dd/mm/aaaa hh:mm`) no horário do servidor, sem fuso. Sem meta
+  cadastrada, a aba Meta sai só com o cabeçalho. "Falta" nunca é negativo.
+- Onde mudar: `toSheetDate`, `toSheetDateTime` e `goalSheet` em `app/services/export_rows.ts`.
