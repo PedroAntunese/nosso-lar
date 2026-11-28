@@ -36,3 +36,10 @@ export function centsToField(cents: number): string {
   const reais = String(Math.floor(cents / 100)).replace(/\B(?=(\d{3})+(?!\d))/g, '.')
   return `${reais},${String(cents % 100).padStart(2, '0')}`
 }
+
+/** `2026-11-28T17:05:00.000Z` -> `28/11/2026 14:05` (no relógio do aparelho). */
+export function dateTimeLabel(iso: string): string {
+  const date = new Date(iso)
+  const pad = (n: number) => String(n).padStart(2, '0')
+  return `${dateLabel(iso)} ${pad(date.getHours())}:${pad(date.getMinutes())}`
+}

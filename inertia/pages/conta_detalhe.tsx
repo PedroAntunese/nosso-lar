@@ -39,6 +39,7 @@ export default function ContaDetalhe({
             <Link
               href={`/contas/${account.id}/editar`}
               aria-label="Editar conta"
+              data-needs-online
               className="flex size-11 items-center justify-center rounded-full text-ink hover:bg-surface-2"
             >
               <Pencil className="size-[18px]" aria-hidden />
@@ -65,6 +66,7 @@ export default function ContaDetalhe({
       {pendingMonth && !account.archived && (
         <Link
           href={`/contas/${account.id}/fechar/${pendingMonth}`}
+          data-needs-online
           className="mt-4 flex min-h-14 items-center gap-3 rounded-2xl border border-accent/40 bg-accent/10 p-3 hover:border-accent"
         >
           <CalendarCheck className="size-5 shrink-0 text-accent" aria-hidden />
@@ -88,6 +90,7 @@ export default function ContaDetalhe({
           </p>
           <button
             type="button"
+            data-needs-online
             disabled={status.processing}
             onClick={() => status.post(`/contas/${account.id}/desarquivar`)}
             className="mt-3 flex h-11 items-center gap-2 rounded-full border border-line bg-surface-2 px-4 text-sm font-semibold hover:border-accent/60 disabled:opacity-60"
@@ -99,6 +102,7 @@ export default function ContaDetalhe({
       ) : (
         <button
           type="button"
+          data-needs-online
           onClick={() => setSheet({ type: 'deposit', accountId: account.id })}
           className="mt-4 flex h-14 w-full items-center justify-center gap-2 rounded-full bg-brand text-[15px] font-semibold shadow-[0_8px_32px_-8px_#8b7cff]"
         >
@@ -191,6 +195,7 @@ export default function ContaDetalhe({
           ) : (
             <button
               type="button"
+              data-needs-online
               onClick={() => setConfirmingArchive(true)}
               className="flex h-12 w-full items-center justify-center gap-2 rounded-full text-sm font-semibold text-muted hover:bg-surface hover:text-ink"
             >
@@ -284,6 +289,7 @@ function ClosureNote({
       {onReopen && (
         <button
           type="button"
+          data-needs-online
           onClick={onReopen}
           className="flex h-11 shrink-0 items-center rounded-full border border-line bg-surface-2 px-4 text-xs font-semibold hover:border-accent/60"
         >

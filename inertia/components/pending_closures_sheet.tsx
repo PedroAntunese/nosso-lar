@@ -84,6 +84,7 @@ export function PendingClosuresSheet({
                 <li key={item.accountId}>
                   <Link
                     href={`/contas/${item.accountId}/fechar/${item.month}`}
+                    data-needs-online
                     className="flex min-h-14 items-center gap-3 rounded-2xl bg-canvas p-3 hover:ring-1 hover:ring-accent/60"
                   >
                     <span

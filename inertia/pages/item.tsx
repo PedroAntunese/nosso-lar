@@ -66,6 +66,7 @@ export default function Item({ room, item, photos, maxPhotos, quotes }: Props) {
         </div>
         <button
           type="button"
+          data-needs-online
           onClick={() => setEditing(!editing)}
           aria-label={editing ? 'Fechar edição' : 'Editar item'}
           className="flex size-11 shrink-0 items-center justify-center rounded-full border border-line bg-surface-2 hover:border-accent/60"
@@ -102,6 +103,7 @@ export default function Item({ room, item, photos, maxPhotos, quotes }: Props) {
               </div>
               <button
                 type="button"
+                data-needs-online
                 onClick={() =>
                   router.post(`/itens/${item.id}/desfazer-compra`, {}, { preserveScroll: true })
                 }
@@ -121,6 +123,7 @@ export default function Item({ room, item, photos, maxPhotos, quotes }: Props) {
               </div>
               <button
                 type="button"
+                data-needs-online
                 onClick={() => purchase(null)}
                 className="h-11 rounded-full bg-brand px-5 text-sm font-semibold"
               >
@@ -322,6 +325,7 @@ function Photos({
             <button
               type="button"
               aria-label={`Remover foto ${index + 1}`}
+              data-needs-online
               onClick={() => router.delete(`/fotos/${photo.id}`, { preserveScroll: true })}
               className="absolute top-1 right-1 flex size-9 items-center justify-center rounded-full bg-canvas/80 backdrop-blur hover:bg-canvas"
             >
@@ -333,6 +337,7 @@ function Photos({
           <li>
             <button
               type="button"
+              data-needs-online
               disabled={uploading}
               onClick={() => inputRef.current?.click()}
               className="flex aspect-square w-full flex-col items-center justify-center gap-1 rounded-2xl border border-dashed border-line text-xs text-muted hover:border-accent/60 hover:text-ink disabled:opacity-60"
@@ -385,6 +390,7 @@ function Quotes({
           !adding && (
             <button
               type="button"
+              data-needs-online
               onClick={() => setAdding(true)}
               className="flex min-h-11 items-center gap-1.5 px-1 text-sm font-semibold text-accent"
             >
@@ -504,6 +510,7 @@ function QuoteCard({
         {!purchased && (
           <button
             type="button"
+            data-needs-online
             onClick={onBuy}
             className="h-11 flex-1 rounded-full bg-brand text-[13px] font-semibold"
           >
@@ -513,6 +520,7 @@ function QuoteCard({
         <button
           type="button"
           aria-label={`Editar orçamento de ${quote.supplier}`}
+          data-needs-online
           onClick={onEdit}
           className="flex size-11 shrink-0 items-center justify-center rounded-full border border-line bg-surface-2 hover:border-accent/60"
         >
@@ -521,6 +529,7 @@ function QuoteCard({
         <button
           type="button"
           aria-label={`Excluir orçamento de ${quote.supplier}`}
+          data-needs-online
           onClick={onDelete}
           className="flex size-11 shrink-0 items-center justify-center rounded-full border border-line bg-surface-2 text-danger hover:border-danger/60"
         >
