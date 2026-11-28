@@ -41,8 +41,8 @@ Avisos descobertos pelas tarefas anteriores:
 - No navegador do Orca, cookies de `localhost` e `127.0.0.1` são compartilhados entre as portas
   de todos os worktrees e causam falsos erros de CSRF e de login. Abra o app por um nome só seu:
   `http://tN.localhost:334N` (ex.: `t4.localhost:3344`).
-- Outros workers rodam testes ao mesmo tempo. Se `node ace test` acusar porta em uso, rode com
-  `PORT=334N node ace test`.
+- Outros workers rodam testes ao mesmo tempo. Se `npm test` acusar porta em uso, rode com
+  `PORT=334N npm test`.
 - Prints vão em `docs/prints/tN/` (versionados), não em `tmp/`.
 - Numere seus provisórios na faixa da sua tarefa, para não colidir no merge: T4 usa P15–P19,
   T6 P20–P24, T7 P25–P29, T8 P30–P34, T9 P35–P39.
@@ -72,7 +72,8 @@ Avisos descobertos pelas tarefas anteriores:
 
 Tudo isto passa e está no relatório final:
 
-1. `node ace test` (unitários e funcionais) passa.
+1. `npm test` (unitários e funcionais) passa com código de saída 0. Não use `node ace test`: no
+   Windows ele às vezes sai com código 1 mesmo com tudo passando.
 2. `npx tsc --noEmit -p .` e `npx tsc --noEmit -p inertia/tsconfig.json` sem erros.
 3. `npx eslint app tests start` sem erros e `npx prettier --check "inertia/**/*.{ts,tsx}"` limpo.
 4. `npx vite build` passa (apague `public/assets` depois).

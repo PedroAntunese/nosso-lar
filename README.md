@@ -26,13 +26,26 @@ O npm 12 bloqueia scripts de instalação por padrão. Os pacotes que precisam d
 (`better-sqlite3`, `esbuild` e `@swc/core`) já estão liberados em `allowScripts` no
 `package.json`.
 
+## Build de produção
+
+```sh
+NODE_ENV=production node ace build
+```
+
+O service worker do PWA (consulta offline) só é registrado no build de produção, e o Vite lê o
+`NODE_ENV` do `.env`: sem `NODE_ENV=production`, o build sai sem o modo offline (P39).
+
 ## Testes
 
 ```sh
-npm test                    # todos
-node ace test unit          # só os unitários
-node ace test functional    # rotas e banco
+npm test                         # todos
+npm test -- unit                 # só os unitários
+npm test -- functional           # rotas e banco
+npm test -- --files tests/unit/money.spec.ts   # um arquivo
 ```
+
+`npm test` chama `bin/test.ts` direto. Não use `node ace test` para conferir o resultado: no
+Windows ele às vezes sai com código 1 mesmo com todos os testes passando.
 
 Os testes funcionais usam um SQLite próprio (`tmp/test.sqlite3`, configurado em `.env.test`),
 com as migrations rodando antes de tudo e cada teste dentro de uma transação desfeita no fim.
