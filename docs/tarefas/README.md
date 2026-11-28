@@ -36,6 +36,17 @@ O `package.json` já libera os scripts de instalação de `better-sqlite3`, `esb
 Se subir o servidor, use a porta da sua tarefa (`PORT=334N`, onde N é o número da tarefa; R usa
 3349) e derrube o servidor antes de terminar.
 
+Avisos descobertos pelas tarefas anteriores:
+
+- No navegador do Orca, cookies de `localhost` e `127.0.0.1` são compartilhados entre as portas
+  de todos os worktrees e causam falsos erros de CSRF e de login. Abra o app por um nome só seu:
+  `http://tN.localhost:334N` (ex.: `t4.localhost:3344`).
+- Outros workers rodam testes ao mesmo tempo. Se `node ace test` acusar porta em uso, rode com
+  `PORT=334N node ace test`.
+- Prints vão em `docs/prints/tN/` (versionados), não em `tmp/`.
+- Numere seus provisórios na faixa da sua tarefa, para não colidir no merge: T4 usa P15–P19,
+  T6 P20–P24, T7 P25–P29, T8 P30–P34, T9 P35–P39.
+
 ## Regras
 
 - **Não** faça push, **não** abra PR e **não** mexa na branch `main`. Faça commits só na sua
