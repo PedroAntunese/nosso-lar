@@ -34,7 +34,29 @@ Cada pessoa entra com seu próprio login e as duas enxergam os mesmos dados do c
   ambos `null` para visitante.
 - `currentCoupleId(ctx)` (`app/utils/couple.ts`) devolve o casal do usuário logado. Toda consulta
   de negócio filtra por ele.
-- `couple_invites` ainda não existe: é da T2.
+
+## Implementado (T2)
+
+- Tabela `couple_invites` (modelo `CoupleInvite`): só o **hash SHA-256** do token é gravado; o token
+  puro existe apenas dentro do QR. `token_hash` é único.
+- Regra pura em `app/services/couple_invite.ts` (`checkInvite`): recusa, nesta ordem, convite
+  desconhecido, já usado, expirado (no instante de `expires_at` já não vale) e casal completo.
+  Cada recusa tem mensagem em português (`refusalMessage`).
+- `/convite` (logado): abrir a tela **gera um convite novo** e expira o anterior ainda aberto do
+  mesmo casal, porque o token não dá para recuperar do banco. "Gerar outro" recarrega a rota. A
+  contagem de 2 minutos é feita no aparelho, a partir dos segundos que o servidor informa. Com o
+  casal completo, a tela só avisa isso e não gera convite. O QR é um SVG gerado no servidor
+  (`qrcode`) e aponta para `<APP_URL ou origem da requisição>/convite/<token>`.
+- `/convite/:token` (aberto): mostra "Você foi convidado(a) para o casal de <nome>" e o cadastro
+  (mesmos campos e regras do `/cadastro`). Convite inválido mostra o motivo; quem já está logado
+  vê que precisa sair antes (só conta nova entra por convite).
+- `POST /convite/:token` cria o usuário no casal do convite e consome o convite **na mesma
+  transação**, por um `UPDATE ... WHERE used_at IS NULL`: com duas abas no mesmo token, só uma
+  entra. A contagem de membros é conferida de novo dentro da transação.
+- O menu do avatar do painel ganhou "Convidar parceiro(a)" (some quando o casal já tem 2).
+- Variável opcional `APP_URL` (URL pública do app).
+- A tela do convite não avisa sozinha quando o par entra: ao expirar, "Gerar outro" já mostra o
+  casal completo.
 
 ## Telas
 
