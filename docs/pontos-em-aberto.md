@@ -196,40 +196,6 @@ registra aqui, no formato abaixo, em vez de mudar `decisoes.md`.
   soma dos lançamentos (D09), então pode destoar do banco por até R$ 0,05 por mês fechado.
 - Onde mudar: `openingBalanceFor` em `app/services/closure_flow.ts`.
 
-### P30. Fechamentos reabertos ficam fora da exportação (tarefa T8)
-- Situação: D20 não diz se a aba Fechamentos leva meses que foram reabertos.
-- Escolha provisória: só entram fechamentos em vigor (`reopened_at` vazio, como em P12). Um mês
-  reaberto não está fechado e seus totais gravados ficam desatualizados até fechar de novo (P22).
-- Onde mudar: consulta de `MonthlyClosure` em `app/controllers/exports_controller.ts`.
-
-### P31. Valor do lançamento e do item na planilha (tarefa T8)
-- Situação: a spec manda a coluna "valor" nas abas Lançamentos e Cômodos, sem dizer o sinal do
-  saque nem se o valor do item é o cadastrado ou o pago.
-- Escolha provisória: Lançamentos leva o valor positivo, igual ao app, e a coluna Tipo diz se é
-  aporte, rendimento ou saque (somar por tipo com SOMASE). Cômodos leva o valor cadastrado do item
-  (`amount_cents`), vazio quando não há; os orçamentos têm aba própria.
-- Onde mudar: `entriesSheet` e `roomsSheet` em `app/services/export_rows.ts`.
-
-### P32. Contas arquivadas e "já investido" na exportação (tarefa T8)
-- Situação: a spec não diz se contas arquivadas saem no arquivo.
-- Escolha provisória: saem na aba Contas, com "Arquivada = Sim" (a exportação é um backup e o
-  histórico fica, D25). Seus lançamentos e fechamentos também saem. "Já investido" na aba Meta
-  segue D22: só contas ativas.
-- Onde mudar: `accountsSheet` e `investedCents` em `app/services/export_rows.ts`.
-
-### P18. Salvar a meta e remover a meta (tarefa T4)
-- Situação: a spec não diz para onde ir depois de salvar nem se a meta pode ser apagada.
-- Escolha provisória: depois de salvar, volta ao painel (onde o resultado aparece). Não há botão
-  para excluir a meta na primeira versão; só editar e trocar de modo.
-- Onde mudar: `GoalsController.save` (`app/controllers/goals_controller.ts`) e `inertia/pages/meta.tsx`.
-
-### P19. "Já investido" inclui lançamentos de data futura (tarefa T4)
-- Situação: D22 define "já investido" como a soma dos saldos das contas ativas; P10 aceita
-  lançamentos com data futura.
-- Escolha provisória: o saldo (e portanto o "já investido") conta todos os lançamentos da conta,
-  inclusive os datados no futuro, igual ao saldo mostrado em Contas.
-- Onde mudar: `investedCents` em `app/utils/goal_queries.ts` (e `balancesByAccount`).
-
 ### P25. Até quando vai o histórico da Evolução (tarefa T7)
 - Situação: P10 aceita lançamentos com data futura; D22 não diz se eles entram no histórico.
 - Escolha provisória: o gráfico vai até o mês atual e ignora lançamentos de meses futuros. Por isso
@@ -265,6 +231,27 @@ registra aqui, no formato abaixo, em vez de mudar `decisoes.md`.
   menu "…" da Evolução ficou só com o item "Exportar planilha" da T8.
 - Onde mudar: `pendingHighPriorityItems` em `app/services/room_highlights.ts` e `PAGE_SIZE` em
   `inertia/pages/evolucao.tsx`.
+
+### P30. Fechamentos reabertos ficam fora da exportação (tarefa T8)
+- Situação: D20 não diz se a aba Fechamentos leva meses que foram reabertos.
+- Escolha provisória: só entram fechamentos em vigor (`reopened_at` vazio, como em P12). Um mês
+  reaberto não está fechado e seus totais gravados ficam desatualizados até fechar de novo (P22).
+- Onde mudar: consulta de `MonthlyClosure` em `app/controllers/exports_controller.ts`.
+
+### P31. Valor do lançamento e do item na planilha (tarefa T8)
+- Situação: a spec manda a coluna "valor" nas abas Lançamentos e Cômodos, sem dizer o sinal do
+  saque nem se o valor do item é o cadastrado ou o pago.
+- Escolha provisória: Lançamentos leva o valor positivo, igual ao app, e a coluna Tipo diz se é
+  aporte, rendimento ou saque (somar por tipo com SOMASE). Cômodos leva o valor cadastrado do item
+  (`amount_cents`), vazio quando não há; os orçamentos têm aba própria.
+- Onde mudar: `entriesSheet` e `roomsSheet` em `app/services/export_rows.ts`.
+
+### P32. Contas arquivadas e "já investido" na exportação (tarefa T8)
+- Situação: a spec não diz se contas arquivadas saem no arquivo.
+- Escolha provisória: saem na aba Contas, com "Arquivada = Sim" (a exportação é um backup e o
+  histórico fica, D25). Seus lançamentos e fechamentos também saem. "Já investido" na aba Meta
+  segue D22: só contas ativas.
+- Onde mudar: `accountsSheet` e `investedCents` em `app/services/export_rows.ts`.
 
 ### P33. Colunas de data, hora e meta sem cadastro (tarefa T8)
 - Situação: a spec manda datas como data da planilha, mas não cobre mês nem hora, nem a Meta sem
