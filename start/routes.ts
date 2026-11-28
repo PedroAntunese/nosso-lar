@@ -17,6 +17,12 @@ const DashboardController = () => import('#controllers/dashboard_controller')
 const AccountsController = () => import('#controllers/accounts_controller')
 const EvolutionController = () => import('#controllers/evolution_controller')
 const RoomsController = () => import('#controllers/rooms_controller')
+const RoomItemsController = () => import('#controllers/room_items_controller')
+const RoomQuotesController = () => import('#controllers/room_quotes_controller')
+const RoomPhotosController = () => import('#controllers/room_photos_controller')
+
+// Ids nas rotas são sempre numéricos; outra coisa já dá 404.
+router.where('id', router.matchers.number())
 
 /*
 | Visitante: só quem não está logado. Logado vai para o painel.
@@ -41,5 +47,25 @@ router
     router.get('/contas', [AccountsController, 'index']).as('accounts')
     router.get('/evolucao', [EvolutionController, 'index']).as('evolution')
     router.get('/comodos', [RoomsController, 'index']).as('rooms')
+    router.post('/comodos', [RoomsController, 'store']).as('rooms.store')
+    router.get('/comodos/:id', [RoomsController, 'show']).as('rooms.show')
+    router.patch('/comodos/:id', [RoomsController, 'update']).as('rooms.update')
+    router.post('/comodos/:id/mover', [RoomsController, 'move']).as('rooms.move')
+    router.delete('/comodos/:id', [RoomsController, 'destroy']).as('rooms.destroy')
+    router.post('/comodos/:id/itens', [RoomItemsController, 'store']).as('items.store')
+
+    router.get('/itens/:id', [RoomItemsController, 'show']).as('items.show')
+    router.patch('/itens/:id', [RoomItemsController, 'update']).as('items.update')
+    router.delete('/itens/:id', [RoomItemsController, 'destroy']).as('items.destroy')
+    router.post('/itens/:id/comprar', [RoomItemsController, 'purchase']).as('items.purchase')
+    router.post('/itens/:id/desfazer-compra', [RoomItemsController, 'unpurchase'])
+    router.post('/itens/:id/orcamentos', [RoomQuotesController, 'store']).as('quotes.store')
+    router.post('/itens/:id/fotos', [RoomPhotosController, 'store']).as('photos.store')
+
+    router.patch('/orcamentos/:id', [RoomQuotesController, 'update']).as('quotes.update')
+    router.delete('/orcamentos/:id', [RoomQuotesController, 'destroy']).as('quotes.destroy')
+
+    router.get('/fotos/:id', [RoomPhotosController, 'show']).as('photos.show')
+    router.delete('/fotos/:id', [RoomPhotosController, 'destroy']).as('photos.destroy')
   })
   .use(middleware.auth())
