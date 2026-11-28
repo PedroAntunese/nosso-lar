@@ -119,6 +119,42 @@ registra aqui, no formato abaixo, em vez de mudar `decisoes.md`.
   par". Convite recusado volta à própria tela do convite com a mensagem do motivo.
 - Onde mudar: `InvitesController.show` e `inertia/pages/convite_entrada.tsx`.
 
+### P15. Título da meta (tarefa T4)
+- Situação: a tarefa pede um "título" na tela de meta, mas a tabela `goals` não tem coluna de título.
+- Escolha provisória: sem coluna nova. O nome é fixo, "Meta do apartamento", na tela `/meta`, no
+  painel e para leitores de tela. O casal não edita o nome.
+- Onde mudar: `GOAL_TITLE` em `inertia/components/goal_summary.tsx`; para um título editável,
+  criar a coluna `title` em `goals` (migration nova).
+
+### P16. Limites ao salvar a meta (tarefa T4)
+- Situação: a spec não diz o que aceitar como valor da meta, valor mensal e mês-alvo.
+- Escolha provisória: meta e valor mensal precisam ser maiores que zero e menores que R$ 100
+  milhões. O mês-alvo vai de 2000-01 a 2100-12. Mês-alvo no passado é aceito (a tela avisa que a
+  data venceu, como diz a spec). Trocar de modo descarta o campo do outro modo.
+- Onde mudar: `app/validators/goal.ts` (`MAX_GOAL_CENTS`, `goalMonthRule`) e `GoalsController.save`.
+
+### P17. Contagem de meses e percentual da meta (tarefa T4)
+- Situação: D16 diz que meses restantes contam o mês atual até o mês-alvo, mas não diz como prever o
+  mês de conclusão no modo por valor mensal nem como arredondar o percentual.
+- Escolha provisória: no modo por valor mensal o mês atual também conta: com N meses necessários, o
+  mês previsto é o mês atual + (N − 1) (1 mês necessário prevê o próprio mês atual). O percentual é
+  arredondado para baixo e só mostra 100% quando a meta é atingida (como em P05). Meta atingida
+  mostra "Meta atingida!" e não calcula valor por mês. Data vencida com meta atingida não avisa.
+- Onde mudar: `projectGoal` em `app/services/goal_projection.ts`.
+
+### P18. Salvar a meta e remover a meta (tarefa T4)
+- Situação: a spec não diz para onde ir depois de salvar nem se a meta pode ser apagada.
+- Escolha provisória: depois de salvar, volta ao painel (onde o resultado aparece). Não há botão
+  para excluir a meta na primeira versão; só editar e trocar de modo.
+- Onde mudar: `GoalsController.save` (`app/controllers/goals_controller.ts`) e `inertia/pages/meta.tsx`.
+
+### P19. "Já investido" inclui lançamentos de data futura (tarefa T4)
+- Situação: D22 define "já investido" como a soma dos saldos das contas ativas; P10 aceita
+  lançamentos com data futura.
+- Escolha provisória: o saldo (e portanto o "já investido") conta todos os lançamentos da conta,
+  inclusive os datados no futuro, igual ao saldo mostrado em Contas.
+- Onde mudar: `investedCents` em `app/utils/goal_queries.ts` (e `balancesByAccount`).
+
 ### P20. Conta arquivada não fecha nem reabre meses (tarefa T6)
 - Situação: D25 diz que a conta arquivada não tem pendência de fechamento, mas não fala de reabrir
   meses dela.
@@ -160,38 +196,31 @@ registra aqui, no formato abaixo, em vez de mudar `decisoes.md`.
   soma dos lançamentos (D09), então pode destoar do banco por até R$ 0,05 por mês fechado.
 - Onde mudar: `openingBalanceFor` em `app/services/closure_flow.ts`.
 
-### P15. Título da meta (tarefa T4)
-- Situação: a tarefa pede um "título" na tela de meta, mas a tabela `goals` não tem coluna de título.
-- Escolha provisória: sem coluna nova. O nome é fixo, "Meta do apartamento", na tela `/meta`, no
-  painel e para leitores de tela. O casal não edita o nome.
-- Onde mudar: `GOAL_TITLE` em `inertia/components/goal_summary.tsx`; para um título editável,
-  criar a coluna `title` em `goals` (migration nova).
+### P30. Fechamentos reabertos ficam fora da exportação (tarefa T8)
+- Situação: D20 não diz se a aba Fechamentos leva meses que foram reabertos.
+- Escolha provisória: só entram fechamentos em vigor (`reopened_at` vazio, como em P12). Um mês
+  reaberto não está fechado e seus totais gravados ficam desatualizados até fechar de novo (P22).
+- Onde mudar: consulta de `MonthlyClosure` em `app/controllers/exports_controller.ts`.
 
-### P16. Limites ao salvar a meta (tarefa T4)
-- Situação: a spec não diz o que aceitar como valor da meta, valor mensal e mês-alvo.
-- Escolha provisória: meta e valor mensal precisam ser maiores que zero e menores que R$ 100
-  milhões. O mês-alvo vai de 2000-01 a 2100-12. Mês-alvo no passado é aceito (a tela avisa que a
-  data venceu, como diz a spec). Trocar de modo descarta o campo do outro modo.
-- Onde mudar: `app/validators/goal.ts` (`MAX_GOAL_CENTS`, `goalMonthRule`) e `GoalsController.save`.
+### P31. Valor do lançamento e do item na planilha (tarefa T8)
+- Situação: a spec manda a coluna "valor" nas abas Lançamentos e Cômodos, sem dizer o sinal do
+  saque nem se o valor do item é o cadastrado ou o pago.
+- Escolha provisória: Lançamentos leva o valor positivo, igual ao app, e a coluna Tipo diz se é
+  aporte, rendimento ou saque (somar por tipo com SOMASE). Cômodos leva o valor cadastrado do item
+  (`amount_cents`), vazio quando não há; os orçamentos têm aba própria.
+- Onde mudar: `entriesSheet` e `roomsSheet` em `app/services/export_rows.ts`.
 
-### P17. Contagem de meses e percentual da meta (tarefa T4)
-- Situação: D16 diz que meses restantes contam o mês atual até o mês-alvo, mas não diz como prever o
-  mês de conclusão no modo por valor mensal nem como arredondar o percentual.
-- Escolha provisória: no modo por valor mensal o mês atual também conta: com N meses necessários, o
-  mês previsto é o mês atual + (N − 1) (1 mês necessário prevê o próprio mês atual). O percentual é
-  arredondado para baixo e só mostra 100% quando a meta é atingida (como em P05). Meta atingida
-  mostra "Meta atingida!" e não calcula valor por mês. Data vencida com meta atingida não avisa.
-- Onde mudar: `projectGoal` em `app/services/goal_projection.ts`.
+### P32. Contas arquivadas e "já investido" na exportação (tarefa T8)
+- Situação: a spec não diz se contas arquivadas saem no arquivo.
+- Escolha provisória: saem na aba Contas, com "Arquivada = Sim" (a exportação é um backup e o
+  histórico fica, D25). Seus lançamentos e fechamentos também saem. "Já investido" na aba Meta
+  segue D22: só contas ativas.
+- Onde mudar: `accountsSheet` e `investedCents` em `app/services/export_rows.ts`.
 
-### P18. Salvar a meta e remover a meta (tarefa T4)
-- Situação: a spec não diz para onde ir depois de salvar nem se a meta pode ser apagada.
-- Escolha provisória: depois de salvar, volta ao painel (onde o resultado aparece). Não há botão
-  para excluir a meta na primeira versão; só editar e trocar de modo.
-- Onde mudar: `GoalsController.save` (`app/controllers/goals_controller.ts`) e `inertia/pages/meta.tsx`.
-
-### P19. "Já investido" inclui lançamentos de data futura (tarefa T4)
-- Situação: D22 define "já investido" como a soma dos saldos das contas ativas; P10 aceita
-  lançamentos com data futura.
-- Escolha provisória: o saldo (e portanto o "já investido") conta todos os lançamentos da conta,
-  inclusive os datados no futuro, igual ao saldo mostrado em Contas.
-- Onde mudar: `investedCents` em `app/utils/goal_queries.ts` (e `balancesByAccount`).
+### P33. Colunas de data, hora e meta sem cadastro (tarefa T8)
+- Situação: a spec manda datas como data da planilha, mas não cobre mês nem hora, nem a Meta sem
+  cadastro.
+- Escolha provisória: o mês (Fechamentos, data-alvo da Meta) vira o dia 1 com formato `mm/aaaa`;
+  "Fechado em" vira data e hora (`dd/mm/aaaa hh:mm`) no horário do servidor, sem fuso. Sem meta
+  cadastrada, a aba Meta sai só com o cabeçalho. "Falta" nunca é negativo.
+- Onde mudar: `toSheetDate`, `toSheetDateTime` e `goalSheet` em `app/services/export_rows.ts`.
