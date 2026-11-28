@@ -1,3 +1,4 @@
+import { Check } from 'lucide-react'
 import {
   useId,
   useLayoutEffect,
@@ -13,6 +14,8 @@ export interface ChartPoint {
   /** Rótulo longo, para leitor de tela e etiqueta. */
   longLabel: string
   value: number
+  /** Texto extra da etiqueta e da tabela de leitor de tela (ex.: "Conferido"). */
+  note?: string
 }
 
 interface AreaChartProps {
@@ -23,8 +26,8 @@ interface AreaChartProps {
   formatValue: (value: number) => string
 }
 
-const HEIGHT = 220
-const PAD_TOP = 48
+const HEIGHT = 236
+const PAD_TOP = 64
 const PAD_BOTTOM = 30
 const PAD_X = 14
 
@@ -97,7 +100,7 @@ export function AreaChart({ title, points, selectedIndex, onSelect, formatValue 
       className="relative select-none rounded-2xl outline-none"
       tabIndex={0}
       role="group"
-      aria-label={`${title}. Use as setas para trocar o mês. Selecionado: ${points[selected].longLabel}, ${formatValue(points[selected].value)}.`}
+      aria-label={`${title}. Use as setas para trocar o mês. Selecionado: ${points[selected].longLabel}, ${formatValue(points[selected].value)}${points[selected].note ? `, ${points[selected].note.toLowerCase()}` : ''}.`}
       onKeyDown={handleKey}
     >
       <svg
@@ -163,10 +166,16 @@ export function AreaChart({ title, points, selectedIndex, onSelect, formatValue 
       </svg>
 
       <div
-        className="pointer-events-none absolute -translate-x-1/2 rounded-lg bg-white px-2.5 py-1 text-xs font-semibold whitespace-nowrap text-canvas tabular-nums shadow-lg transition-[left,top] duration-150"
-        style={{ left: tooltipLeft, top: sy - 40 }}
+        className="pointer-events-none absolute -translate-x-1/2 -translate-y-full rounded-lg bg-white px-2.5 py-1 text-center text-xs font-semibold whitespace-nowrap text-canvas tabular-nums shadow-lg transition-[left,top] duration-150"
+        style={{ left: tooltipLeft, top: sy - 12 }}
       >
         {formatValue(points[selected].value)}
+        {points[selected].note && (
+          <span className="flex items-center justify-center gap-1 text-[11px] font-medium text-canvas/70">
+            <Check className="size-3" aria-hidden />
+            {points[selected].note}
+          </span>
+        )}
       </div>
 
       <table className="sr-only">
@@ -175,6 +184,7 @@ export function AreaChart({ title, points, selectedIndex, onSelect, formatValue 
           <tr>
             <th scope="col">Mês</th>
             <th scope="col">Valor</th>
+            <th scope="col">Situação</th>
           </tr>
         </thead>
         <tbody>
@@ -182,6 +192,7 @@ export function AreaChart({ title, points, selectedIndex, onSelect, formatValue 
             <tr key={point.key}>
               <th scope="row">{point.longLabel}</th>
               <td>{formatValue(point.value)}</td>
+              <td>{point.note ?? ''}</td>
             </tr>
           ))}
         </tbody>
