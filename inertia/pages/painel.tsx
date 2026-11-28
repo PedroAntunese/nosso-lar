@@ -15,8 +15,10 @@ import { AccountCard } from '~/components/account_card'
 import { AppShell, SectionHeader } from '~/components/app_shell'
 import { EntryRow } from '~/components/entry_row'
 import { EntrySheet, type SheetTarget } from '~/components/entry_sheet'
+import { GOAL_TITLE, GoalSentence } from '~/components/goal_summary'
 import { PendingClosuresSheet } from '~/components/pending_closures_sheet'
-import { formatBRL, monthLabel } from '~/lib/format'
+import { ProgressBar } from '~/components/progress_bar'
+import { formatBRL } from '~/lib/format'
 
 type Props = InferPageProps<DashboardController, 'index'>
 
@@ -54,27 +56,34 @@ export default function Painel({
         <AccountMenu />
       </header>
 
-      <section aria-label="Meta" className="mt-4">
-        <div className="flex items-center gap-3">
-          <div
-            className="h-2 flex-1 overflow-hidden rounded-full bg-surface-2"
-            role="progressbar"
-            aria-valuenow={goal.percent}
-            aria-valuemin={0}
-            aria-valuemax={100}
-            aria-label={goal.title}
-          >
-            <div className="h-full rounded-full bg-brand" style={{ width: `${goal.percent}%` }} />
+      {goal ? (
+        <Link
+          href="/meta"
+          aria-label="Editar a meta do apartamento"
+          className="-mx-2 mt-2 block rounded-2xl px-2 py-2 hover:bg-surface"
+        >
+          <div className="flex items-center gap-3">
+            <ProgressBar percent={goal.projection.percent} label={GOAL_TITLE} />
+            <span className="text-sm font-semibold tabular-nums">{goal.projection.percent}%</span>
           </div>
-          <span className="text-sm font-semibold tabular-nums">{goal.percent}%</span>
-        </div>
-        <p className="mt-2 text-xs text-muted">
-          {goal.title}: faltam{' '}
-          <span className="font-medium text-ink">{formatBRL(goal.remainingCents)}</span> ·{' '}
-          <span className="font-medium text-ink">{formatBRL(goal.monthlyNeededCents)}</span>/mês até{' '}
-          {monthLabel(goal.targetMonth)}
-        </p>
-      </section>
+          <p className="mt-2 text-xs text-muted">
+            <GoalSentence projection={goal.projection} targetMonth={goal.targetMonth} />
+          </p>
+        </Link>
+      ) : (
+        <Link
+          href="/meta"
+          className="mt-3 flex min-h-14 items-center justify-between gap-3 rounded-2xl border border-dashed border-line px-4 py-3 hover:border-accent/60"
+        >
+          <span>
+            <span className="block text-sm font-semibold">Defina a meta do apartamento</span>
+            <span className="block text-xs text-muted">
+              Veja quanto falta e quanto guardar por mês.
+            </span>
+          </span>
+          <ChevronRight className="size-4 shrink-0 text-muted" aria-hidden />
+        </Link>
+      )}
 
       {noAccounts ? (
         <Link

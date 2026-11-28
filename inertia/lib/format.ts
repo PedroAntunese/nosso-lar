@@ -30,3 +30,9 @@ export function dateLabel(iso: string): string {
   const pad = (n: number) => String(n).padStart(2, '0')
   return `${pad(date.getDate())}/${pad(date.getMonth() + 1)}/${date.getFullYear()}`
 }
+
+/** `123456` -> `1.234,56`, para preencher um campo de valor em reais. */
+export function centsToField(cents: number): string {
+  const reais = String(Math.floor(cents / 100)).replace(/\B(?=(\d{3})+(?!\d))/g, '.')
+  return `${reais},${String(cents % 100).padStart(2, '0')}`
+}
