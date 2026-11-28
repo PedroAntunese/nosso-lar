@@ -1,0 +1,43 @@
+# Evidência T8: planilha gerada com o seeder de demonstração
+
+Arquivo: nosso-lar-2026-11-28.xlsx (GET /exportar, login demo@nossolar.app). Cômodos e orçamentos de exemplo foram inseridos à mão no banco local, pois o seeder não os cria. Lido com exceljs; mostra o cabeçalho e as primeiras linhas de cada aba.
+
+## Contas (3 linhas)
+cab: ["Nome","Instituição","Saldo atual","Arquivada"]
+  2: ["PicPay","Cofrinho",32985.11,"Não"]
+  3: ["Reserva CDB","Banco Inter",24800,"Não"]
+  4: ["Conta antiga","Poupança",18648.63,"Não"]
+  formato 2ª linha: - | - | "R$" #,##0.00 | -
+
+## Lançamentos (74 linhas)
+cab: ["Data","Conta","Tipo","Valor","Observação","Quem lançou"]
+  2: ["2025-06-05T00:00","PicPay","Aporte",1500,"Aporte mensal","Pedro Demo"]
+  3: ["2025-06-10T00:00","Reserva CDB","Aporte",1350,"Aporte mensal","Par Demo"]
+  4: ["2025-06-28T00:00","PicPay","Rendimento",57.37,"Rendimento","Pedro Demo"]
+  formato 2ª linha: dd/mm/yyyy | - | - | "R$" #,##0.00 | - | -
+
+## Fechamentos (51 linhas)
+cab: ["Conta","Mês","Saldo inicial","Aportes","Rendimentos","Saques","Esperado","Informado","Diferença","Fechado por","Fechado em"]
+  2: ["PicPay","2025-06-01T00:00",0,1500,57.37,0,1557.37,1557.37,0,"Pedro Demo","2025-07-03T12:00"]
+  3: ["PicPay","2025-07-01T00:00",1557.37,1750,68.76,0,3376.13,3376.13,0,"Pedro Demo","2025-08-03T12:00"]
+  4: ["PicPay","2025-08-01T00:00",3376.13,2000,81.77,0,5457.9,5457.9,0,"Pedro Demo","2025-09-03T12:00"]
+  formato 2ª linha: - | mm/yyyy | "R$" #,##0.00 | "R$" #,##0.00 | "R$" #,##0.00 | "R$" #,##0.00 | "R$" #,##0.00 | "R$" #,##0.00 | "R$" #,##0.00 | - | dd/mm/yyyy hh:mm
+
+## Meta (1 linhas)
+cab: ["Valor da meta","Modo","Data-alvo ou valor mensal","Já investido","Falta"]
+  2: [130000,"Por data-alvo","2028-06-01T00:00",76433.74,53566.26]
+  formato 2ª linha: "R$" #,##0.00 | - | mm/yyyy | "R$" #,##0.00 | "R$" #,##0.00
+
+## Cômodos (4 linhas)
+cab: ["Cômodo","Item","Tipo","Prioridade","Status","Valor","Link"]
+  2: ["Cozinha","Geladeira","Produto","Alta","Comprado",3499.9,"https://loja.example/geladeira"]
+  3: ["Cozinha","Fogão 4 bocas","Produto","Média","Pendente"]
+  4: ["Sala","Sofá 3 lugares","Produto","Alta","Pendente",2899]
+  formato 2ª linha: - | - | - | - | - | "R$" #,##0.00 | -
+
+## Orçamentos (4 linhas)
+cab: ["Cômodo","Item","Fornecedor","Valor","Link"]
+  2: ["Cozinha","Geladeira","Loja Casa Azul",3499.9,"https://casaazul.example/geladeira"]
+  3: ["Cozinha","Geladeira","Mega Eletro",3599]
+  4: ["Sala","Sofá 3 lugares","Móveis Lar",2799.9]
+  formato 2ª linha: - | - | - | "R$" #,##0.00 | -
