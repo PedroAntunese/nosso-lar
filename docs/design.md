@@ -22,6 +22,7 @@ nos componentes.
 | `accent-strong` | `#5b4bff` | Início do gradiente |
 | `accent-soft` | `#c4b8ff` | Fim do gradiente |
 | `positive` | `#4ade80` | Aporte e rendimento (entrada) |
+| `danger` | `#f87171` | Erro de formulário e alertas (nunca saque) |
 
 - **Saque** aparece em `ink` com sinal de menos, não em vermelho: tirar dinheiro para o
   apartamento não é erro. Vermelho fica reservado para alertas.

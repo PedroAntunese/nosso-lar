@@ -21,6 +21,11 @@ Registrar manualmente toda movimentação de cada conta.
 - `entries`: `id`, `account_id`, `type` (`deposit` | `yield` | `withdrawal`), `amount_cents`
   (inteiro > 0), `occurred_on` (data), `note`, `created_by`, timestamps
 
+O banco garante `amount_cents > 0` e `type` em `deposit | yield | withdrawal`. Há índice em
+(`account_id`, `occurred_on`). `occurred_on` é um dia (`YYYY-MM-DD`), sem fuso. O saldo e a
+validação de saldo negativo (D23) são funções puras em `app/services/account_balance.ts`:
+`computeBalance` e `balanceAfter`.
+
 ## Telas
 
 - Formulário rápido: conta, tipo, valor, data (padrão hoje), observação

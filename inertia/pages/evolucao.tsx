@@ -2,13 +2,13 @@ import { Head } from '@inertiajs/react'
 import type { InferPageProps } from '@adonisjs/inertia/types'
 import { ArrowDownLeft, ChevronDown, Ellipsis, Search, Sprout } from 'lucide-react'
 import { useMemo, useState } from 'react'
-import type AppPagesController from '#controllers/app_pages_controller'
+import type EvolutionController from '#controllers/evolution_controller'
 import { AppShell, ScreenHeader, SectionHeader } from '~/components/app_shell'
 import { AreaChart, type ChartPoint } from '~/components/area_chart'
 import { EntryRow } from '~/components/entry_row'
 import { formatBRL, monthLabel, monthShort } from '~/lib/format'
 
-type Props = InferPageProps<AppPagesController, 'evolution'>
+type Props = InferPageProps<EvolutionController, 'index'>
 
 const RANGES = [
   { key: '6m', label: '6 meses', months: 6 },

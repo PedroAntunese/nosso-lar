@@ -38,6 +38,10 @@ fecha se |diferença| ≤ 5 centavos (R$ 0,05)
 - Único por (`account_id`, `month`).
 - Os totais ficam gravados para que o histórico não mude se algo for alterado depois da reabertura.
 
+Na tabela, `closed_at` e `closed_by` são obrigatórios e `reopened_at` e `reopened_by` são nulos
+enquanto o mês nunca foi reaberto. Como é uma linha por (`account_id`, `month`), a T6 decide como
+registrar reabertura e novo fechamento sobre a mesma linha.
+
 ## Telas
 
 - Fechar mês: mostra os totais calculados, pede o saldo do banco e exibe a diferença ao vivo

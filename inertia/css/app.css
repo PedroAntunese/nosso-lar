@@ -18,6 +18,7 @@
   --color-accent-strong: #5b4bff;
   --color-accent-soft: #c4b8ff;
   --color-positive: #4ade80;
+  --color-danger: #f87171;
 }
 
 @utility bg-brand {

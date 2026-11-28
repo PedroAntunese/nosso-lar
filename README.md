@@ -14,10 +14,13 @@ npm install
 cp .env.example .env
 node ace generate:key
 node ace migration:run
+node ace db:seed --files database/seeders/demo_seeder.ts   # opcional: casal de demonstração
 npm run dev
 ```
 
-Abre em http://localhost:3333.
+Abre em http://localhost:3333. O seeder cria o casal de demonstração (`demo@nossolar.app` e
+`par@nossolar.app`, senha `nossolar123`) com 3 contas, lançamentos, fechamentos até out/2026 e a
+meta. Rodar de novo não duplica nada. Sem o seeder, crie a conta em `/cadastro`.
 
 O npm 12 bloqueia scripts de instalação por padrão. Os pacotes que precisam deles
 (`better-sqlite3`, `esbuild` e `@swc/core`) já estão liberados em `allowScripts` no
@@ -28,13 +31,25 @@ O npm 12 bloqueia scripts de instalação por padrão. Os pacotes que precisam d
 ```sh
 npm test                    # todos
 node ace test unit          # só os unitários
+node ace test functional    # rotas e banco
 ```
+
+Os testes funcionais usam um SQLite próprio (`tmp/test.sqlite3`, configurado em `.env.test`),
+com as migrations rodando antes de tudo e cada teste dentro de uma transação desfeita no fim.
+O servidor de teste sobe numa porta livre, então dois `npm test` ao mesmo tempo não colidem.
+Factories em `database/factories/`.
 
 ## Onde está cada coisa
 
 | Caminho | Conteúdo |
 | --- | --- |
 | `app/utils/money.ts` | Centavos inteiros: leitura e formatação de reais |
+| `app/utils/year_month.ts` | Mês `YYYY-MM`: validar, somar, diferença, mês de uma data |
+| `app/utils/couple.ts` | `currentCoupleId(ctx)`: casal do usuário logado, para filtrar toda consulta |
+| `app/services/account_balance.ts` | Saldo da conta e validação de saldo negativo (D23) |
+| `app/models/` | Couple, User, Account, Entry, MonthlyClosure, Goal |
+| `app/controllers/` | Um controller por área (painel, contas, evolução, cômodos) e o acesso (entrar, cadastro) |
+| `database/` | Migrations, factories e `seeders/demo_seeder.ts` |
 | `app/services/closure_reconciliation.ts` | Regra de conferência do fechamento mensal |
 | `tests/unit/` | Testes das regras puras |
 | `inertia/pages/` | Telas React |

@@ -5,18 +5,18 @@ import {
   ArrowUpRight,
   CalendarCheck,
   ChevronRight,
-  Heart,
   Sprout,
   type LucideIcon,
 } from 'lucide-react'
 import { useRef, useState } from 'react'
-import type AppPagesController from '#controllers/app_pages_controller'
+import type DashboardController from '#controllers/dashboard_controller'
+import { AccountMenu } from '~/components/account_menu'
 import { AccountCard } from '~/components/account_card'
 import { AppShell, SectionHeader } from '~/components/app_shell'
 import { EntryRow } from '~/components/entry_row'
 import { formatBRL, monthLabel } from '~/lib/format'
 
-type Props = InferPageProps<AppPagesController, 'dashboard'>
+type Props = InferPageProps<DashboardController, 'index'>
 
 const ACTIONS: { label: string; icon: LucideIcon }[] = [
   { label: 'Aporte', icon: ArrowDownLeft },
@@ -37,14 +37,7 @@ export default function Painel({ totalCents, accounts, goal, recentEntries }: Pr
             {formatBRL(totalCents)}
           </p>
         </div>
-        <div className="flex pt-1" aria-label="Casal: você e seu par">
-          <span className="flex size-11 items-center justify-center rounded-full border-2 border-canvas bg-brand text-sm font-bold">
-            P
-          </span>
-          <span className="-ml-3 flex size-11 items-center justify-center rounded-full border-2 border-canvas bg-surface-2 text-accent-soft">
-            <Heart className="size-4" fill="currentColor" aria-hidden />
-          </span>
-        </div>
+        <AccountMenu />
       </header>
 
       <section aria-label="Meta" className="mt-4">

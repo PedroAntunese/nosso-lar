@@ -12,9 +12,26 @@
 
 process.env.NODE_ENV = 'test'
 
+import { createServer } from 'node:net'
 import 'reflect-metadata'
 import { Ignitor, prettyPrintError } from '@adonisjs/core'
 import { configure, processCLIArgs, run } from '@japa/runner'
+
+/**
+ * Cada execução de testes sobe o servidor HTTP numa porta livre, para duas
+ * execuções ao mesmo tempo (outros worktrees, por exemplo) não colidirem.
+ * Uma PORT já definida no ambiente tem prioridade.
+ */
+if (!process.env.PORT) {
+  process.env.PORT = await new Promise<string>((resolve, reject) => {
+    const probe = createServer()
+    probe.once('error', reject)
+    probe.listen(0, '127.0.0.1', () => {
+      const { port } = probe.address() as { port: number }
+      probe.close(() => resolve(String(port)))
+    })
+  })
+}
 
 /**
  * URL to the application root. AdonisJS need it to resolve

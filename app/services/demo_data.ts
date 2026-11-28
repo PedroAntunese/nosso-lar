@@ -116,7 +116,10 @@ export function demoSnapshot(): DemoSnapshot {
       amountCents: Cents,
       author: Author
     ) => {
-      const occurredOn = `${month}-${String(day).padStart(2, '0')}`
+      // Fevereiro não tem dia 30: o dia nunca passa do último do mês.
+      const [year, monthNumber] = month.split('-').map(Number)
+      const lastDay = new Date(Date.UTC(year, monthNumber, 0)).getUTCDate()
+      const occurredOn = `${month}-${String(Math.min(day, lastDay)).padStart(2, '0')}`
       if (occurredOn > TODAY) return
       monthEntries.push({
         id: nextId++,
