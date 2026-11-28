@@ -1,15 +1,37 @@
 import type { HttpContext } from '@adonisjs/core/http'
+import Entry from '#models/entry'
 import { demoSnapshot } from '#services/demo_data'
+import { coupleAccounts, toAccountCards, toEntryRow } from '#utils/account_queries'
+import { currentCoupleId } from '#utils/couple'
 
-/** Painel. Ainda usa dados fictícios; a T7 troca pelos dados reais. */
+/**
+ * Painel. Contas e lançamentos recentes são reais (T3); o total e a meta ainda
+ * usam dados fictícios, e a T4 e a T7 trocam pelos reais.
+ */
 export default class DashboardController {
-  async index({ inertia }: HttpContext) {
-    const { totalCents, accounts, entries, goal } = demoSnapshot()
+  async index({ inertia, auth }: HttpContext) {
+    const coupleId = currentCoupleId({ auth })
+    const userId = auth.getUserOrFail().id
+    const { totalCents, goal } = demoSnapshot()
+
+    const active = await coupleAccounts(coupleId, { archived: false })
+    const accounts = await toAccountCards(active)
+    const names = new Map(active.map((account) => [account.id, account.name]))
+
+    const recent = await Entry.query()
+      .whereIn(
+        'account_id',
+        active.map((account) => account.id)
+      )
+      .orderBy('occurred_on', 'desc')
+      .orderBy('id', 'desc')
+      .limit(6)
+
     return inertia.render('painel', {
       totalCents,
       accounts,
       goal,
-      recentEntries: entries.slice(0, 6),
+      recentEntries: recent.map((entry) => toEntryRow(entry, names.get(entry.accountId)!, userId)),
     })
   }
 }
