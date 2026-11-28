@@ -4,6 +4,7 @@ import Account, { ACCOUNT_COLORS } from '#models/account'
 import Entry from '#models/entry'
 import { checkAccountUpdate, checkArchive } from '#services/account_rules'
 import { buildStatement } from '#services/account_statement'
+import { monthsToReopen } from '#services/closure_flow'
 import { sumCents } from '#utils/money'
 import {
   accountBalance,
@@ -13,6 +14,7 @@ import {
   toAccountCards,
   toEntryRow,
 } from '#utils/account_queries'
+import { activeClosuresOf, closuresOfAccount, pendingMonthOf } from '#utils/closure_queries'
 import { currentCoupleId } from '#utils/couple'
 import { currentMonth, monthOfDate } from '#utils/year_month'
 import { accountValidator } from '#validators/account'
@@ -72,15 +74,16 @@ export default class AccountsController {
     const userId = auth.getUserOrFail().id
     const account = await findAccountOrFail(coupleId, params.id)
 
-    const [entries, closedMonths, cards, sheetAccounts] = await Promise.all([
+    const [entries, closures, cards, sheetAccounts] = await Promise.all([
       Entry.query()
         .where('account_id', account.id)
         .orderBy('occurred_on', 'desc')
         .orderBy('id', 'desc'),
-      closedMonthsOf(account.id),
+      closuresOfAccount(account.id),
       toAccountCards([account]),
       coupleAccounts(coupleId, { archived: false }),
     ])
+    const closedMonths = activeClosuresOf(closures).map((closure) => closure.month)
 
     const months = buildStatement({
       entries: entries.map((entry) => toEntryRow(entry, account.name, userId)),
@@ -96,6 +99,20 @@ export default class AccountsController {
         openingBalanceCents: account.openingBalanceCents,
       },
       months,
+      pendingMonth: pendingMonthOf(account, closedMonths, today()),
+      // Meses que uma reabertura leva junto, por mês fechado (P01).
+      reopenPlans: Object.fromEntries(
+        closedMonths.map((month) => [month, monthsToReopen(month, closedMonths)])
+      ),
+      closures: closures.map((closure) => ({
+        month: closure.month,
+        active: closure.reopenedAt === null,
+        reportedBalanceCents: closure.reportedBalanceCents,
+        closedAt: closure.closedAt.toISO()!,
+        closedBy: closure.closer.fullName ?? closure.closer.email,
+        reopenedAt: closure.reopenedAt?.toISO() ?? null,
+        reopenedBy: closure.reopener ? (closure.reopener.fullName ?? closure.reopener.email) : null,
+      })),
       sheetAccounts: sheetAccounts.map(({ id, name }) => ({ id, name })),
     })
   }

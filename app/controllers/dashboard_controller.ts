@@ -1,7 +1,9 @@
+import { DateTime } from 'luxon'
 import type { HttpContext } from '@adonisjs/core/http'
 import Entry from '#models/entry'
 import { demoSnapshot } from '#services/demo_data'
 import { coupleAccounts, toAccountCards, toEntryRow } from '#utils/account_queries'
+import { pendingClosuresOf } from '#utils/closure_queries'
 import { currentCoupleId } from '#utils/couple'
 
 /**
@@ -31,6 +33,7 @@ export default class DashboardController {
       totalCents,
       accounts,
       goal,
+      pendingClosures: await pendingClosuresOf(coupleId, DateTime.now().toISODate()!),
       recentEntries: recent.map((entry) => toEntryRow(entry, names.get(entry.accountId)!, userId)),
     })
   }

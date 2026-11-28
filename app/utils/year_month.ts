@@ -96,6 +96,13 @@ export function monthRange(from: YearMonth, to: YearMonth): YearMonth[] {
   return Array.from({ length: Math.max(count, 0) }, (_, i) => addMonths(from, i))
 }
 
+/** Último dia do mês, `YYYY-MM-DD`: `lastDayOfMonth('2026-02')` -> `2026-02-28`. */
+export function lastDayOfMonth(month: YearMonth): string {
+  assertYearMonth(month)
+  const days = daysInMonth(Number(month.slice(0, 4)), Number(month.slice(5, 7)))
+  return `${month}-${String(days).padStart(2, '0')}`
+}
+
 function daysInMonth(year: number, month: number): number {
   if (month === 2) {
     const leap = (year % 4 === 0 && year % 100 !== 0) || year % 400 === 0

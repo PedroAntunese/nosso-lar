@@ -1,21 +1,31 @@
 import { Head, Link, useForm } from '@inertiajs/react'
 import type { InferPageProps } from '@adonisjs/inertia/types'
-import { Archive, ArchiveRestore, Lock, LockOpen, Pencil, Plus } from 'lucide-react'
+import { Archive, ArchiveRestore, CalendarCheck, Lock, LockOpen, Pencil, Plus } from 'lucide-react'
 import { useCallback, useState } from 'react'
 import type AccountsController from '#controllers/accounts_controller'
 import { AccountCard } from '~/components/account_card'
 import { AppShell, ScreenHeader, SectionHeader } from '~/components/app_shell'
+import { ConfirmDialog } from '~/components/confirm_dialog'
 import { EntryRow } from '~/components/entry_row'
 import { EntrySheet, type SheetTarget } from '~/components/entry_sheet'
-import { formatBRL, monthLabel } from '~/lib/format'
+import { dateLabel, formatBRL, monthLabel } from '~/lib/format'
 
 type Props = InferPageProps<AccountsController, 'show'>
 
-export default function ContaDetalhe({ account, months, sheetAccounts }: Props) {
+export default function ContaDetalhe({
+  account,
+  months,
+  pendingMonth,
+  reopenPlans,
+  closures,
+  sheetAccounts,
+}: Props) {
   const [sheet, setSheet] = useState<SheetTarget | null>(null)
   const closeSheet = useCallback(() => setSheet(null), [])
   const status = useForm({})
   const [confirmingArchive, setConfirmingArchive] = useState(false)
+  const [reopening, setReopening] = useState<string | null>(null)
+  const cancelReopen = useCallback(() => setReopening(null), [])
   const statusError = (status.errors as Record<string, string>).form
 
   return (
@@ -42,6 +52,33 @@ export default function ContaDetalhe({ account, months, sheetAccounts }: Props) 
         Saldo inicial {formatBRL(account.openingBalanceCents)} em{' '}
         {monthLabel(account.trackingSince)}
       </p>
+
+      {statusError && (
+        <p
+          role="alert"
+          className="mt-4 rounded-2xl border border-danger/40 bg-danger/10 px-4 py-3 text-sm text-danger"
+        >
+          {statusError}
+        </p>
+      )}
+
+      {pendingMonth && !account.archived && (
+        <Link
+          href={`/contas/${account.id}/fechar/${pendingMonth}`}
+          className="mt-4 flex min-h-14 items-center gap-3 rounded-2xl border border-accent/40 bg-accent/10 p-3 hover:border-accent"
+        >
+          <CalendarCheck className="size-5 shrink-0 text-accent" aria-hidden />
+          <span className="min-w-0 flex-1">
+            <span className="block text-sm font-semibold">
+              {monthLabel(pendingMonth)} pronto para fechar
+            </span>
+            <span className="block text-xs text-muted">Confira o saldo com o banco.</span>
+          </span>
+          <span className="rounded-full bg-surface-2 px-3 py-1.5 text-xs font-semibold">
+            Fechar mês
+          </span>
+        </Link>
+      )}
 
       {account.archived ? (
         <div className="mt-4 rounded-2xl border border-line bg-surface p-4">
@@ -97,6 +134,13 @@ export default function ContaDetalhe({ account, months, sheetAccounts }: Props) 
               <Total label="Saques" value={`− ${formatBRL(month.withdrawalsCents)}`} />
             </dl>
 
+            <ClosureNote
+              closure={closures.find((closure) => closure.month === month.month)}
+              onReopen={
+                month.closed && !account.archived ? () => setReopening(month.month) : undefined
+              }
+            />
+
             {month.entries.length === 0 ? (
               <p className="mt-3 text-sm text-muted">Nenhum lançamento neste mês.</p>
             ) : (
@@ -123,14 +167,6 @@ export default function ContaDetalhe({ account, months, sheetAccounts }: Props) 
 
       {!account.archived && (
         <section className="mt-10 border-t border-line pt-5">
-          {statusError && (
-            <p
-              role="alert"
-              className="mb-3 rounded-2xl border border-danger/40 bg-danger/10 px-4 py-3 text-sm text-danger"
-            >
-              {statusError}
-            </p>
-          )}
           {confirmingArchive ? (
             <div className="flex gap-3">
               <button
@@ -169,6 +205,22 @@ export default function ContaDetalhe({ account, months, sheetAccounts }: Props) 
       )}
 
       {sheet && <EntrySheet target={sheet} accounts={sheetAccounts} onClose={closeSheet} />}
+
+      {reopening && (
+        <ConfirmDialog
+          title={`Reabrir ${monthLabel(reopening)}?`}
+          confirmLabel="Reabrir"
+          busy={status.processing}
+          onCancel={cancelReopen}
+          onConfirm={() => {
+            const month = reopening
+            setReopening(null)
+            status.post(`/contas/${account.id}/reabrir/${month}`, { preserveScroll: true })
+          }}
+        >
+          <ReopenWarning months={reopenPlans[reopening] ?? [reopening]} />
+        </ConfirmDialog>
+      )}
     </AppShell>
   )
 }
@@ -182,6 +234,62 @@ function Total({ label, value, positive }: { label: string; value: string; posit
       >
         {value}
       </dd>
+    </div>
+  )
+}
+
+/** Texto da confirmação: lista os meses que a reabertura leva junto (P01). */
+function ReopenWarning({ months }: { months: string[] }) {
+  const [first, ...later] = months
+  return (
+    <>
+      <p>
+        {monthLabel(first)} volta a aceitar lançamentos e precisa ser fechado de novo, com nova
+        conferência.
+      </p>
+      {later.length > 0 && (
+        <>
+          <p className="mt-3 font-medium text-ink">
+            Os meses seguintes dependem do saldo de {monthLabel(first)} e serão reabertos juntos:
+          </p>
+          <ul className="mt-1 list-disc pl-5">
+            {later.map((month) => (
+              <li key={month}>{monthLabel(month)}</li>
+            ))}
+          </ul>
+        </>
+      )}
+    </>
+  )
+}
+
+type ClosureInfo = Props['closures'][number]
+
+/** Quem fechou ou reabriu o mês, e quando; mês fechado ganha o botão de reabrir. */
+function ClosureNote({
+  closure,
+  onReopen,
+}: {
+  closure: ClosureInfo | undefined
+  onReopen?: () => void
+}) {
+  if (!closure) return null
+  return (
+    <div className="mt-2 flex items-center justify-between gap-3">
+      <p className="min-w-0 text-xs text-muted">
+        {closure.active
+          ? `Fechado em ${dateLabel(closure.closedAt)} por ${closure.closedBy} · banco ${formatBRL(closure.reportedBalanceCents)}`
+          : `Reaberto em ${dateLabel(closure.reopenedAt!)} por ${closure.reopenedBy}`}
+      </p>
+      {onReopen && (
+        <button
+          type="button"
+          onClick={onReopen}
+          className="flex h-11 shrink-0 items-center rounded-full border border-line bg-surface-2 px-4 text-xs font-semibold hover:border-accent/60"
+        >
+          Reabrir mês
+        </button>
+      )}
     </div>
   )
 }

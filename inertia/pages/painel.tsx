@@ -15,6 +15,7 @@ import { AccountCard } from '~/components/account_card'
 import { AppShell, SectionHeader } from '~/components/app_shell'
 import { EntryRow } from '~/components/entry_row'
 import { EntrySheet, type SheetTarget } from '~/components/entry_sheet'
+import { PendingClosuresSheet } from '~/components/pending_closures_sheet'
 import { formatBRL, monthLabel } from '~/lib/format'
 
 type Props = InferPageProps<DashboardController, 'index'>
@@ -26,9 +27,17 @@ const ACTIONS: { label: string; icon: LucideIcon; type?: 'deposit' | 'yield' | '
   { label: 'Fechar mês', icon: CalendarCheck },
 ]
 
-export default function Painel({ totalCents, accounts, goal, recentEntries }: Props) {
+export default function Painel({
+  totalCents,
+  accounts,
+  goal,
+  pendingClosures,
+  recentEntries,
+}: Props) {
   const [sheet, setSheet] = useState<SheetTarget | null>(null)
   const closeSheet = useCallback(() => setSheet(null), [])
+  const [closingOpen, setClosingOpen] = useState(false)
+  const closeClosing = useCallback(() => setClosingOpen(false), [])
   const noAccounts = accounts.length === 0
 
   return (
@@ -85,13 +94,27 @@ export default function Painel({ totalCents, accounts, goal, recentEntries }: Pr
             key={label}
             type="button"
             disabled={Boolean(type) && noAccounts}
-            onClick={type ? () => setSheet({ type }) : undefined}
+            onClick={type ? () => setSheet({ type }) : () => setClosingOpen(true)}
             className="group flex flex-col items-center gap-2 text-xs font-medium text-muted hover:text-ink disabled:opacity-40"
           >
-            <span className="flex size-14 items-center justify-center rounded-full border border-line bg-surface-2 text-ink transition-colors group-hover:border-accent/60">
+            <span className="relative flex size-14 items-center justify-center rounded-full border border-line bg-surface-2 text-ink transition-colors group-hover:border-accent/60">
               <Icon className="size-5" aria-hidden />
+              {!type && pendingClosures.length > 0 && (
+                <span
+                  aria-hidden
+                  className="absolute -top-0.5 -right-0.5 flex size-5 items-center justify-center rounded-full bg-accent text-[11px] font-bold text-canvas"
+                >
+                  {pendingClosures.length}
+                </span>
+              )}
             </span>
             {label}
+            {!type && pendingClosures.length > 0 && (
+              <span className="sr-only">
+                {' '}
+                ({pendingClosures.length} {pendingClosures.length === 1 ? 'pendente' : 'pendentes'})
+              </span>
+            )}
           </button>
         ))}
       </section>
@@ -120,6 +143,7 @@ export default function Painel({ totalCents, accounts, goal, recentEntries }: Pr
       </section>
 
       {sheet && <EntrySheet target={sheet} accounts={accounts} onClose={closeSheet} />}
+      {closingOpen && <PendingClosuresSheet pending={pendingClosures} onClose={closeClosing} />}
     </AppShell>
   )
 }

@@ -32,3 +32,12 @@ export interface EntryRowData {
   occurredOn: string
   author: 'you' | 'partner'
 }
+
+/** Conta com mês pendente de fechamento (lista do botão "Fechar mês"). */
+export interface PendingClosureData {
+  accountId: number
+  accountName: string
+  color: AccountColor
+  /** Mês a fechar, `YYYY-MM`. */
+  month: string
+}

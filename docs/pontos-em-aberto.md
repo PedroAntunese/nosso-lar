@@ -118,3 +118,44 @@ registra aqui, no formato abaixo, em vez de mudar `decisoes.md`.
   entra por convite). O nome exibido é o nome de quem gerou o convite, sem e-mail; sem nome, "seu
   par". Convite recusado volta à própria tela do convite com a mensagem do motivo.
 - Onde mudar: `InvitesController.show` e `inertia/pages/convite_entrada.tsx`.
+
+### P20. Conta arquivada não fecha nem reabre meses (tarefa T6)
+- Situação: D25 diz que a conta arquivada não tem pendência de fechamento, mas não fala de reabrir
+  meses dela.
+- Escolha provisória: conta arquivada é somente leitura também aqui (como em P11): não fecha mês
+  e não reabre mês, nem por link direto. Desarquivar libera.
+- Onde mudar: `checkCloseMonth` (`app/services/closure_flow.ts`) e `ClosuresController.reopen`.
+
+### P21. O que é "mês pendente" (tarefa T6)
+- Situação: a spec manda listar as contas "com mês pendente", sem dizer a partir de quando um mês
+  é pendência.
+- Escolha provisória: pendente é o próximo mês a fechar, desde que já possa fechar (terminou, ou é
+  o último dia dele). Só um mês por conta aparece: fechados em ordem, o seguinte surge em
+  seguida. Meses futuros e o mês em andamento não contam; por isso o botão diz "Tudo fechado"
+  durante o mês.
+- Onde mudar: `pendingMonth` em `app/services/closure_flow.ts`.
+
+### P22. Reabertura sobre a mesma linha e histórico de reaberturas (tarefa T6)
+- Situação: a tabela tem uma linha por conta e mês; a spec deixou para a T6 decidir como registrar
+  reabertura e novo fechamento.
+- Escolha provisória: reabrir preenche `reopened_at`/`reopened_by`; fechar de novo sobrescreve
+  totais, `closed_at` e `closed_by` e limpa a reabertura (P12). Só a reabertura mais recente é
+  visível, e só enquanto o mês está reaberto: reaberturas anteriores não ficam guardadas.
+- Onde mudar: `ClosuresController.store` e `reopen` (`app/controllers/closures_controller.ts`);
+  guardar histórico exigiria uma tabela de eventos.
+
+### P23. Saldo informado no fechamento (tarefa T6)
+- Situação: a spec não diz quais valores o campo "saldo no banco" aceita.
+- Escolha provisória: obrigatório, no formato brasileiro (`1.234,56`) e não negativo (D23 não
+  admite conta negativa). Vale a hora do servidor para o "hoje" de todas as regras (o mesmo fuso
+  do restante do app).
+- Onde mudar: `closeMonthValidator` (`app/validators/closure.ts`) e `today()` em
+  `closures_controller.ts`.
+
+### P24. Saldo do banco passa a ser o ponto de partida do mês seguinte (tarefa T6)
+- Situação: com diferença de até R$ 0,05 o mês fecha, e o saldo do app (soma dos lançamentos) pode
+  ficar até 5 centavos diferente do saldo informado.
+- Escolha provisória: o saldo informado no fechamento vira o saldo inicial do mês seguinte (como
+  diz a spec); a diferença gravada fica no fechamento. O saldo exibido da conta continua sendo a
+  soma dos lançamentos (D09), então pode destoar do banco por até R$ 0,05 por mês fechado.
+- Onde mudar: `openingBalanceFor` em `app/services/closure_flow.ts`.
