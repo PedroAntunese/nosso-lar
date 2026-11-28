@@ -44,8 +44,47 @@ registrar reabertura e novo fechamento sobre a mesma linha.
 
 ## Telas
 
-- Fechar mês: mostra os totais calculados, pede o saldo do banco e exibe a diferença ao vivo
-- Histórico de fechamentos por conta
+- **Fechar mês** (`/contas/<id>/fechar/<YYYY-MM>`): mostra saldo inicial, aportes, rendimentos,
+  saques e saldo esperado; pede o saldo do banco (`parseBRL`) e exibe a diferença ao vivo, em
+  verde ("dentro da tolerância") ou em vermelho ("diferença acima de R$ 0,05"). O botão só
+  habilita dentro da tolerância, mas quem decide é o servidor: ele recalcula tudo com
+  `reconcileClosure` antes de gravar e ignora totais vindos da tela. Mês já fechado mostra o que
+  ficou gravado; mês que não pode fechar mostra o motivo.
+- **Botão "Fechar mês" do painel**: folha com as contas que têm mês pendente (uma linha por
+  conta, levando à tela de fechamento) ou "Tudo fechado". Um contador no botão mostra quantas.
+- **Detalhe da conta**: aviso "mês pronto para fechar" com atalho; em cada mês fechado, quem
+  fechou, quando e o saldo do banco, mais o botão "Reabrir mês"; em mês reaberto, quem reabriu e
+  quando. A reabertura pede confirmação listando os meses que serão reabertos juntos.
+
+O histórico completo de fechamentos por conta fica no próprio detalhe da conta (um bloco por
+mês), sem tela separada.
+
+## Rotas
+
+| Rota | O que faz |
+| --- | --- |
+| `GET /contas/:id/fechar/:month` | tela de fechamento |
+| `POST /contas/:id/fechar/:month` | fecha o mês (corpo: `reportedBalance`, em reais) |
+| `POST /contas/:id/reabrir/:month` | reabre o mês e os seguintes fechados |
+
+Todas filtram pelo casal do usuário; conta de outro casal dá 404.
+
+## Regras (`app/services/closure_flow.ts`, puras)
+
+- **Próximo mês a fechar:** o mês de início da conta ou o primeiro mês sem fechamento.
+- **Saldo inicial do mês:** saldo informado no fechamento do mês anterior; no mês de início, o
+  saldo inicial da conta (D21).
+- **Pode fechar?** Em ordem (D26); mês atual só a partir do último dia do mês, e mês futuro
+  nunca; conta arquivada não tem pendência (D25); mês anterior ao início ou já fechado não fecha.
+- **Pendência:** o próximo mês a fechar, desde que já possa ser fechado.
+- **Reabertura em cascata (P01):** reabrir M reabre M e os meses seguintes fechados.
+
+## Registro na linha única
+
+A reabertura não apaga a linha: preenche `reopened_at` e `reopened_by` (nos meses reabertos em
+cascata, com o mesmo instante e a mesma pessoa). Fechar de novo regrava os totais, `closed_at` e
+`closed_by` na mesma linha e limpa `reopened_at` e `reopened_by` (P12). O mês está fechado
+enquanto `reopened_at` é nulo.
 
 ## Decisões aplicadas
 

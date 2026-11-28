@@ -1,6 +1,6 @@
-import { formatBRL } from '../../app/utils/money'
+import { formatBRL, parseBRL } from '../../app/utils/money'
 
-export { formatBRL }
+export { formatBRL, parseBRL }
 
 const MONTHS = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez']
 
@@ -22,4 +22,11 @@ export function dayMonth(date: string): string {
 /** Entrada com `+`, saída com `−`: o sinal nunca depende só da cor. */
 export function formatSigned(type: 'deposit' | 'yield' | 'withdrawal', cents: number): string {
   return `${type === 'withdrawal' ? '−' : '+'} ${formatBRL(cents)}`
+}
+
+/** `2026-11-28T14:05:00.000-03:00` -> `28/11/2026` (no relógio do aparelho). */
+export function dateLabel(iso: string): string {
+  const date = new Date(iso)
+  const pad = (n: number) => String(n).padStart(2, '0')
+  return `${pad(date.getDate())}/${pad(date.getMonth() + 1)}/${date.getFullYear()}`
 }

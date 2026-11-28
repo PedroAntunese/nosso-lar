@@ -21,9 +21,12 @@ const RoomsController = () => import('#controllers/rooms_controller')
 const RoomItemsController = () => import('#controllers/room_items_controller')
 const RoomQuotesController = () => import('#controllers/room_quotes_controller')
 const RoomPhotosController = () => import('#controllers/room_photos_controller')
+const ClosuresController = () => import('#controllers/closures_controller')
 
 // Ids nas rotas são sempre numéricos; outra coisa já dá 404.
 router.where('id', router.matchers.number())
+// Mês de competência nas rotas de fechamento: AAAA-MM.
+router.where('month', { match: /^\d{4}-(0[1-9]|1[0-2])$/ })
 const InvitesController = () => import('#controllers/invites_controller')
 
 /*
@@ -63,6 +66,9 @@ router
     router
       .post('/contas/:id/desarquivar', [AccountsController, 'unarchive'])
       .as('accounts.unarchive')
+    router.get('/contas/:id/fechar/:month', [ClosuresController, 'show']).as('closures.show')
+    router.post('/contas/:id/fechar/:month', [ClosuresController, 'store']).as('closures.store')
+    router.post('/contas/:id/reabrir/:month', [ClosuresController, 'reopen']).as('closures.reopen')
     router.post('/lancamentos', [EntriesController, 'store']).as('entries.store')
     router.put('/lancamentos/:id', [EntriesController, 'update']).as('entries.update')
     router.delete('/lancamentos/:id', [EntriesController, 'destroy']).as('entries.destroy')
