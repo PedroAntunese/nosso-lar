@@ -5,6 +5,8 @@ import Account from '#models/account'
 import Couple from '#models/couple'
 import Entry from '#models/entry'
 import Goal from '#models/goal'
+import Room from '#models/room'
+import RoomItem from '#models/room_item'
 import MonthlyClosure from '#models/monthly_closure'
 import User from '#models/user'
 import { computeBalance } from '#services/account_balance'
@@ -149,6 +151,40 @@ export default class DemoSeeder extends BaseSeeder {
         },
         opts
       )
+
+      // Cômodos de exemplo, para o painel mostrar o progresso e os itens prioritários.
+      const sample: [string, [string, 'high' | 'medium' | 'low', boolean][]][] = [
+        [
+          'Cozinha',
+          [
+            ['Geladeira', 'high', false],
+            ['Fogão', 'high', true],
+            ['Micro-ondas', 'medium', false],
+          ],
+        ],
+        [
+          'Sala',
+          [
+            ['Sofá', 'high', false],
+            ['Rack para TV', 'medium', true],
+            ['Tapete', 'low', false],
+          ],
+        ],
+        ['Quarto', [['Cama box', 'high', false]]],
+      ]
+      for (const [position, [name, items]] of sample.entries()) {
+        const room = await Room.create({ coupleId: couple.id, name, position }, opts)
+        await RoomItem.createMany(
+          items.map(([itemName, priority, purchased]) => ({
+            roomId: room.id,
+            name: itemName,
+            kind: 'product' as const,
+            priority,
+            purchasedAt: purchased ? DateTime.fromISO('2026-11-10T12:00:00') : null,
+          })),
+          opts
+        )
+      }
     })
   }
 }

@@ -1,5 +1,7 @@
 import { DateTime } from 'luxon'
+import type { ApiClient } from '@japa/api-client'
 import { test } from '@japa/runner'
+import type User from '#models/user'
 import Room from '#models/room'
 import RoomItem from '#models/room_item'
 import { closeMonth, createAccount, createEntry, createUser } from '#tests/helpers'
@@ -7,6 +9,13 @@ import { thisMonth } from '#utils/goal_queries'
 import { addMonths } from '#utils/year_month'
 
 const inertia = { 'x-inertia': 'true', 'x-inertia-version': '1' }
+
+/** Props da página Inertia de `path`, vistas por `user`. */
+async function propsOf(client: ApiClient, path: string, user: User) {
+  const response = await client.get(path).headers(inertia).loginAs(user)
+  response.assertStatus(200)
+  return response.body().props
+}
 
 test.group('Painel e Evolução: acesso', () => {
   test('visitante é mandado ao login', async ({ client, assert }) => {
@@ -44,7 +53,7 @@ test.group('Painel: dados reais', () => {
 
   test('casal novo recebe tudo vazio', async ({ client, assert }) => {
     const user = await createUser()
-    const { props } = (await client.get('/').headers(inertia).loginAs(user)).body()
+    const props = await propsOf(client, '/', user)
     assert.equal(props.totalCents, 0)
     assert.deepEqual(props.accounts, [])
     assert.deepEqual(props.pendingClosures, [])
@@ -59,7 +68,7 @@ test.group('Painel: dados reais', () => {
     const mine = await createAccount(user, { trackingSince: since })
     await createAccount(other, { trackingSince: since })
 
-    const { props } = (await client.get('/').headers(inertia).loginAs(user)).body()
+    const props = await propsOf(client, '/', user)
     assert.lengthOf(props.pendingClosures, 1)
     assert.equal(props.pendingClosures[0].accountId, mine.id)
     assert.equal(props.pendingClosures[0].month, since)
@@ -96,7 +105,7 @@ test.group('Painel: dados reais', () => {
     await item(living.id, 'Rack', 'high')
     await item(living.id, 'Tapete', 'high')
 
-    const { props } = (await client.get('/').headers(inertia).loginAs(user)).body()
+    const props = await propsOf(client, '/', user)
     assert.isTrue(props.rooms.hasRooms)
     assert.deepEqual(props.rooms.progress, { total: 6, purchased: 1, percent: 17 })
     assert.deepEqual(
@@ -117,7 +126,7 @@ test.group('Evolução: dados reais', () => {
     await createEntry(account, user, 'yield', 5_00, `${addMonths(since, 1)}-20`)
     await closeMonth(account, user, since)
 
-    const { props } = (await client.get('/evolucao').headers(inertia).loginAs(user)).body()
+    const props = await propsOf(client, '/evolucao', user)
     assert.isTrue(props.hasAccounts)
     assert.deepEqual(
       props.history.map((m: { month: string; totalCents: number; reconciled: boolean }) => [
@@ -140,13 +149,13 @@ test.group('Evolução: dados reais', () => {
     const foreign = await createAccount(other, { openingBalanceCents: 777_00 })
     await createEntry(foreign, other, 'deposit', 123_00, `${thisMonth()}-01`, 'segredo')
 
-    const empty = (await client.get('/evolucao').headers(inertia).loginAs(user)).body().props
+    const empty = await propsOf(client, '/evolucao', user)
     assert.isFalse(empty.hasAccounts)
     assert.deepEqual(empty.history, [])
     assert.deepEqual(empty.entries, [])
 
     await createAccount(user)
-    const { props } = (await client.get('/evolucao').headers(inertia).loginAs(user)).body()
+    const props = await propsOf(client, '/evolucao', user)
     assert.notInclude(JSON.stringify(props), 'segredo')
     assert.isTrue(props.history.every((m: { totalCents: number }) => m.totalCents === 0))
   })
@@ -154,7 +163,7 @@ test.group('Evolução: dados reais', () => {
   test('conta arquivada sai do histórico', async ({ client, assert }) => {
     const user = await createUser()
     await createAccount(user, { openingBalanceCents: 500_00, archivedAt: DateTime.now() })
-    const { props } = (await client.get('/evolucao').headers(inertia).loginAs(user)).body()
+    const props = await propsOf(client, '/evolucao', user)
     assert.isFalse(props.hasAccounts)
     assert.deepEqual(props.history, [])
   })
