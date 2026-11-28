@@ -21,7 +21,9 @@ export default function Cadastro() {
 
       <div className="relative mt-auto px-7 pt-56 pb-[max(env(safe-area-inset-bottom),2.5rem)]">
         <h1 className="text-[28px] leading-snug font-bold tracking-tight">Criar conta</h1>
-        <p className="mt-2 text-sm text-muted">Você cria o casal agora e convida seu par depois.</p>
+        <p className="mt-2 text-[15px] font-medium text-ink/80">
+          Você cria o casal agora e convida seu par depois.
+        </p>
 
         <form onSubmit={submit} className="mt-8 flex flex-col gap-4" noValidate>
           <FormField

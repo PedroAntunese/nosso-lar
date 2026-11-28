@@ -50,8 +50,16 @@ registrar reabertura e novo fechamento sobre a mesma linha.
   habilita dentro da tolerância, mas quem decide é o servidor: ele recalcula tudo com
   `reconcileClosure` antes de gravar e ignora totais vindos da tela. Mês já fechado mostra o que
   ficou gravado; mês que não pode fechar mostra o motivo.
-- **Botão "Fechar mês" do painel**: folha com as contas que têm mês pendente (uma linha por
-  conta, levando à tela de fechamento) ou "Tudo fechado". Um contador no botão mostra quantas.
+- **Botão "Fechar mês" do painel**: folha com **todas** as contas ativas e a situação de cada
+  uma: "out/2026 em aberto" com o botão "Fechar mês" (leva à tela de fechamento), "Fechado até
+  out/2026" ou "Nenhum mês terminou ainda". Abertas primeiro. Com duas ou mais abertas, cada uma
+  ganha uma caixa de marcar (todas marcadas de início) e o botão "Fechar N contas juntas". Um
+  contador no botão do painel mostra quantas estão abertas.
+- **Fechar meses** (`/fechar-mes?contas=1,2`): um bloco por conta escolhida, com o mês pendente,
+  os totais, o saldo esperado e o campo "saldo no banco", com a diferença ao vivo. O botão só
+  libera quando todas batem. O servidor confere de novo cada uma com as mesmas regras do
+  fechamento de uma conta (`prepareClosure` em `app/utils/closure_queries.ts`) e grava **todas
+  numa transação, ou nenhuma**: se uma não bate, volta com o erro apontando a conta.
 - **Detalhe da conta**: aviso "mês pronto para fechar" com atalho; em cada mês fechado, quem
   fechou, quando e o saldo do banco, mais o botão "Reabrir mês"; em mês reaberto, quem reabriu e
   quando. A reabertura pede confirmação listando os meses que serão reabertos juntos.
@@ -66,6 +74,8 @@ mês), sem tela separada.
 | `GET /contas/:id/fechar/:month` | tela de fechamento |
 | `POST /contas/:id/fechar/:month` | fecha o mês (corpo: `reportedBalance`, em reais) |
 | `POST /contas/:id/reabrir/:month` | reabre o mês e os seguintes fechados |
+| `GET /fechar-mes?contas=1,2` | fechar várias contas (sem `contas`: todas as pendentes) |
+| `POST /fechar-mes` | fecha todas ou nenhuma (corpo: `items[]` com `accountId`, `month`, `reportedBalance`) |
 
 Todas filtram pelo casal do usuário; conta de outro casal dá 404.
 

@@ -7,19 +7,22 @@ Tela inicial: em poucos segundos, o casal vê quanto tem, quanto falta e o que p
 ## Conteúdo
 
 - **Total guardado:** soma dos saldos das contas ativas (D22)
-- **Meta:** barra de progresso, quanto falta e o valor por mês ou o mês previsto (módulo 5)
+- **Meta:** barra de progresso e quanto falta (o valor por mês ou o mês previsto ficam em `/meta`)
 - **Contas:** saldo de cada uma e se o mês anterior está fechado
 - **Pendências:** contas com mês anterior aberto ("fechar fevereiro do PicPay")
 - **Evolução:** gráfico do total guardado mês a mês, calculado dos lançamentos
-- **Cômodos:** progresso geral e os próximos itens de prioridade alta
+- **Cômodos:** progresso geral e os próximos itens de prioridade alta, só depois do primeiro
+  item comprado
 
 ## Como é calculado (T7)
 
 - **Painel.** O total é a soma dos saldos das contas ativas, o mesmo número do "já investido" da
   meta. **Pendências** lista uma linha por conta com mês a fechar (`pendingClosuresOf`), cada uma
   levando à tela de fechamento. **Cômodos** mostra o progresso geral e até 3 itens de prioridade
-  alta ainda não comprados, na ordem dos cômodos (`room_highlights.ts`). Sem cômodos, convida a
-  criar; sem contas, o painel convida a criar a primeira.
+  alta ainda não comprados, na ordem dos cômodos (`room_highlights.ts`). O bloco só aparece quando
+  o casal já comprou ao menos um item; sem contas, o painel convida a criar a primeira.
+- **Avatares.** O primeiro (você) abre `/perfil`; o segundo mostra as iniciais do par e abre o
+  perfil dele, na mesma tela. Sem par, vira o atalho para convidar (também em `/perfil`).
 - **Evolução** (`app/services/evolution.ts`, função pura). Uma linha por mês, do menor mês de
   início entre as contas ativas até o mês atual: total no fim do mês = saldos iniciais das contas já
   acompanhadas + aportes + rendimentos − saques até o mês. O mês aparece como **Conferido** na

@@ -3,6 +3,7 @@ import db from '@adonisjs/lucid/services/db'
 import Couple from '#models/couple'
 import User from '#models/user'
 import { UserFactory, FACTORY_PASSWORD } from '#database/factories/user_factory'
+import { initialsOf } from '#utils/initials'
 
 const signupBody = {
   fullName: 'Maria da Silva',
@@ -212,7 +213,14 @@ test.group('Dados compartilhados com as telas', () => {
       email: user.email,
       initials: 'PA',
     })
-    assert.deepEqual(props.couple, { id: user.coupleId, membersCount: 2 })
+    assert.deepEqual(props.couple, {
+      id: user.coupleId,
+      membersCount: 2,
+      partner: {
+        fullName: partner.fullName,
+        initials: initialsOf(partner.fullName, partner.email),
+      },
+    })
     assert.notProperty(props.user, 'password')
     assert.equal(partner.coupleId, user.coupleId)
   })
@@ -221,6 +229,7 @@ test.group('Dados compartilhados com as telas', () => {
     const user = await UserFactory.with('couple').create()
     const response = await client.get('/').header('x-inertia', 'true').loginAs(user)
     assert.equal(response.body().props.couple.membersCount, 1)
+    assert.isNull(response.body().props.couple.partner)
   })
 
   test('visitante recebe usuário e casal nulos', async ({ client, assert }) => {

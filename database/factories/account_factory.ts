@@ -18,7 +18,7 @@ export const AccountFactory = factory
     return {
       name: `Conta ${sequence}`,
       institution: null,
-      color: 'violet' as const,
+      color: '#7b68ff',
       openingBalanceCents: 0,
       trackingSince: '2026-01',
       archivedAt: null as DateTime | null,

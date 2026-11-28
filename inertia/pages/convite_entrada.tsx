@@ -64,7 +64,7 @@ function Notice({ title, children }: { title: string; children: ReactNode }) {
         <QrCode className="size-6" aria-hidden />
       </span>
       <h1 className="mt-5 text-[28px] leading-snug font-bold tracking-tight">{title}</h1>
-      <div className="mt-2 text-sm text-muted">{children}</div>
+      <div className="mt-2 text-[15px] font-medium text-ink/80">{children}</div>
     </div>
   )
 }
@@ -86,7 +86,9 @@ function JoinForm({ token, inviterName }: { token: string; inviterName: string }
       <h1 className="text-[28px] leading-snug font-bold tracking-tight">
         Você foi convidado(a) para o casal de {inviterName}
       </h1>
-      <p className="mt-2 text-sm text-muted">Crie a sua conta para entrar no casal.</p>
+      <p className="mt-2 text-[15px] font-medium text-ink/80">
+        Crie a sua conta para entrar no casal.
+      </p>
 
       <form onSubmit={submit} className="mt-8 flex flex-col gap-4" noValidate>
         <FormField

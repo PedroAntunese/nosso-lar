@@ -77,3 +77,15 @@ Registro do que já foi decidido. Quando uma decisão mudar, atualize aqui e no 
   1600 px no lado maior.
 - **D30. Excluir cômodo com itens:** pede confirmação dizendo quantos itens serão apagados e exclui
   junto itens, orçamentos e arquivos de foto.
+
+## Ajustes de design em 28/11/2026
+
+- **D31. Cores por tipo de lançamento:** aporte verde, rendimento azul, saque vermelho (substitui
+  a regra anterior de saque em cor neutra). Sempre com sinal e ícone, nunca só a cor.
+- **D32. Cor do cartão livre**, escolhida num seletor de cor; o cartão continua em gradiente.
+- **D33. Meu perfil** (`/perfil`) substitui o menu do avatar: dados de quem está logado, perfil
+  do par ou convite, e sair.
+- **D34. Painel enxuto:** a meta mostra só quanto falta; o bloco de cômodos só aparece depois do
+  primeiro item comprado.
+- **D35. Fechar mês mostra todas as contas** com a situação de cada uma, e permite fechar várias
+  de uma vez. No fechamento em conjunto, ou todas fecham ou nenhuma.

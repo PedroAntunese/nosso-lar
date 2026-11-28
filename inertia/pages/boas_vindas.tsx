@@ -9,7 +9,7 @@ export default function BoasVindas() {
 
       <div className="relative mt-auto px-7 pb-[max(env(safe-area-inset-bottom),2.5rem)]">
         <h1 className="text-[28px] leading-snug font-bold tracking-tight">
-          O jeito mais simples de juntar para o nosso lar
+          O jeito mais simples de juntar dinheiro em casal
         </h1>
         <p className="mt-3 text-sm text-muted">
           Contas, aportes, meta e cômodos do apartamento, num só lugar para vocês dois.

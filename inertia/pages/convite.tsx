@@ -37,7 +37,7 @@ export default function Convite(props: Props) {
   return (
     <AppShell>
       <Head title="Convidar parceiro(a)" />
-      <ScreenHeader title="Convidar parceiro(a)" backHref="/" />
+      <ScreenHeader title="Convidar parceiro(a)" backHref="/perfil" />
       {props.full ? <CoupleFull /> : <InviteQr {...props} />}
     </AppShell>
   )

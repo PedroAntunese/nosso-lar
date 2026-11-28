@@ -1,5 +1,5 @@
 import vine from '@vinejs/vine'
-import { ACCOUNT_COLORS } from '#models/account'
+import { CARD_COLOR_PATTERN } from '#utils/card_color'
 import { parseBRL } from '#utils/money'
 import { brlAmountRule, yearMonthRule } from '#validators/rules'
 
@@ -12,7 +12,7 @@ export const accountValidator = vine.compile(
   vine.object({
     name: vine.string().trim().minLength(2).maxLength(40),
     institution: vine.string().trim().maxLength(60).optional(),
-    color: vine.enum(ACCOUNT_COLORS),
+    color: vine.string().trim().toLowerCase().regex(CARD_COLOR_PATTERN),
     openingBalance: vine
       .string()
       .trim()

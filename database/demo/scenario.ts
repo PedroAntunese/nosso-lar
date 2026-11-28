@@ -72,9 +72,9 @@ const LAST_MONTH = '2026-11'
 const OPENING_TOTAL: Cents = 15_000_00
 
 const ACCOUNTS: Omit<DemoAccount, 'balanceCents' | 'lastClosedMonth'>[] = [
-  { id: 1, name: 'PicPay', institution: 'Cofrinho', color: 'violet' },
-  { id: 2, name: 'Reserva CDB', institution: 'Banco Inter', color: 'emerald' },
-  { id: 3, name: 'Conta antiga', institution: 'Poupança', color: 'blue' },
+  { id: 1, name: 'PicPay', institution: 'Cofrinho', color: '#7b68ff' },
+  { id: 2, name: 'Reserva CDB', institution: 'Banco Inter', color: '#23a776' },
+  { id: 3, name: 'Conta antiga', institution: 'Poupança', color: '#3b82f6' },
 ]
 
 function addMonths(month: string, delta: number): string {

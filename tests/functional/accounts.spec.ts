@@ -16,7 +16,7 @@ test.group('Contas: lista', () => {
     await createEntry(picpay, user, 'deposit', 500_00)
     await createEntry(picpay, user, 'yield', 12_34)
     await createEntry(picpay, user, 'withdrawal', 200_00)
-    const cdb = await createAccount(user, { name: 'CDB', color: 'emerald' })
+    const cdb = await createAccount(user, { name: 'CDB', color: '#23a776' })
     await closeMonth(cdb, user, '2026-02')
     await createAccount(user, { name: 'Antiga', archivedAt: picpay.createdAt })
     await createAccount(other, { name: 'Do outro casal', openingBalanceCents: 9_999_00 })
@@ -64,7 +64,7 @@ test.group('Contas: lista', () => {
 })
 
 test.group('Contas: criar', () => {
-  test('cria a conta com saldo inicial em centavos e vai para o detalhe', async ({
+  test('cria a conta com saldo inicial em centavos e cor em minúsculas', async ({
     client,
     assert,
   }) => {
@@ -73,7 +73,7 @@ test.group('Contas: criar', () => {
     const response = await client.post('/contas').redirects(0).loginAs(user).json({
       name: '  PicPay ',
       institution: 'Cofrinho',
-      color: 'emerald',
+      color: '#23A776',
       openingBalance: '1.234,56',
       trackingSince: '2026-03',
     })
@@ -84,7 +84,7 @@ test.group('Contas: criar', () => {
     assert.equal(account.coupleId, user.coupleId)
     assert.equal(account.name, 'PicPay')
     assert.equal(account.institution, 'Cofrinho')
-    assert.equal(account.color, 'emerald')
+    assert.equal(account.color, '#23a776')
     assert.strictEqual(account.openingBalanceCents, 123_456)
     assert.equal(account.trackingSince, '2026-03')
     assert.isNull(account.archivedAt)
@@ -96,7 +96,7 @@ test.group('Contas: criar', () => {
       .post('/contas')
       .redirects(0)
       .loginAs(user)
-      .json({ name: 'Reserva', color: 'violet', institution: '', openingBalance: '' })
+      .json({ name: 'Reserva', color: '#7b68ff', institution: '', openingBalance: '' })
 
     const account = await Account.firstOrFail()
     assert.strictEqual(account.openingBalanceCents, 0)
@@ -117,7 +117,7 @@ test.group('Contas: criar', () => {
     assert.lengthOf(await Account.all(), 0)
     assert.deepEqual(response.flashMessage('inputErrorsBag'), {
       name: ['Preencha o campo nome.'],
-      color: ['Escolha uma opção válida em cor.'],
+      color: ['Escolha uma cor válida para o cartão.'],
       openingBalance: ['Informe um valor válido, como 1.234,56.'],
       trackingSince: ['Informe o mês no formato AAAA-MM.'],
     })
@@ -130,7 +130,7 @@ test.group('Contas: criar', () => {
       .redirects(0)
       .headers({ ...inertia, referer: '/contas/nova' })
       .loginAs(user)
-      .json({ name: 'Conta', color: 'blue', openingBalance: '-1,00' })
+      .json({ name: 'Conta', color: '#3b82f6', openingBalance: '-1,00' })
 
     assert.deepEqual(response.flashMessage('inputErrorsBag'), {
       openingBalance: ['O valor não pode ser negativo.'],
@@ -221,7 +221,7 @@ test.group('Contas: editar', () => {
     const response = await client.put(`/contas/${account.id}`).redirects(0).loginAs(user).json({
       name: 'Novo nome',
       institution: 'Banco',
-      color: 'blue',
+      color: '#3b82f6',
       openingBalance: '250,50',
       trackingSince: '2025-12',
     })
@@ -231,7 +231,7 @@ test.group('Contas: editar', () => {
     await account.refresh()
     assert.equal(account.name, 'Novo nome')
     assert.equal(account.institution, 'Banco')
-    assert.equal(account.color, 'blue')
+    assert.equal(account.color, '#3b82f6')
     assert.strictEqual(account.openingBalanceCents, 250_50)
     assert.equal(account.trackingSince, '2025-12')
   })
@@ -252,7 +252,7 @@ test.group('Contas: editar', () => {
       .redirects(0)
       .headers({ ...inertia, referer: `/contas/${account.id}/editar` })
       .loginAs(user)
-      .json({ name: 'X1', color: 'violet', openingBalance: '999,00', trackingSince: '2026-01' })
+      .json({ name: 'X1', color: '#7b68ff', openingBalance: '999,00', trackingSince: '2026-01' })
 
     assert.match(String(blocked.flashMessage('errorsBag')?.form), /mês fechado/)
     await account.refresh()
@@ -264,7 +264,7 @@ test.group('Contas: editar', () => {
       .put(`/contas/${account.id}`)
       .redirects(0)
       .loginAs(user)
-      .json({ name: 'Só o nome', color: 'violet' })
+      .json({ name: 'Só o nome', color: '#7b68ff' })
     ok.assertStatus(302)
     await account.refresh()
     assert.equal(account.name, 'Só o nome')
@@ -280,7 +280,7 @@ test.group('Contas: editar', () => {
       .put(`/contas/${account.id}`)
       .redirects(0)
       .loginAs(user)
-      .json({ name: 'Conta', color: 'violet', openingBalance: '50,00' })
+      .json({ name: 'Conta', color: '#7b68ff', openingBalance: '50,00' })
     await account.refresh()
     assert.strictEqual(account.openingBalanceCents, 50_00)
   })
@@ -298,7 +298,7 @@ test.group('Contas: editar', () => {
       .redirects(0)
       .headers({ ...inertia, referer: '/x' })
       .loginAs(user)
-      .json({ name: 'Conta', color: 'violet', trackingSince: '2026-03' })
+      .json({ name: 'Conta', color: '#7b68ff', trackingSince: '2026-03' })
     assert.match(String(late.flashMessage('errorsBag')?.form), /02\/2026/)
 
     const negative = await client
@@ -306,7 +306,7 @@ test.group('Contas: editar', () => {
       .redirects(0)
       .headers({ ...inertia, referer: '/x' })
       .loginAs(user)
-      .json({ name: 'Conta', color: 'violet', openingBalance: '10,00' })
+      .json({ name: 'Conta', color: '#7b68ff', openingBalance: '10,00' })
     assert.match(String(negative.flashMessage('errorsBag')?.form), /negativo/)
 
     await account.refresh()
@@ -322,7 +322,7 @@ test.group('Contas: editar', () => {
     const response = await client
       .put(`/contas/${foreign.id}`)
       .loginAs(user)
-      .json({ name: 'Invadida', color: 'blue' })
+      .json({ name: 'Invadida', color: '#3b82f6' })
     response.assertStatus(404)
     await foreign.refresh()
     assert.equal(foreign.name, 'Original')
@@ -337,7 +337,7 @@ test.group('Contas: editar', () => {
       .put(`/contas/${account.id}`)
       .redirects(0)
       .loginAs(user)
-      .json({ name: 'Nova', color: 'violet' })
+      .json({ name: 'Nova', color: '#7b68ff' })
     await account.refresh()
     assert.equal(account.name, 'Antiga')
   })

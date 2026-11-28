@@ -1,14 +1,12 @@
 import { ArrowDownLeft, ArrowUpRight, Sprout } from 'lucide-react'
 import type { EntryRowData } from '../../app/utils/view_types'
+import { ENTRY_TONE } from '~/lib/entry_tone'
 import { dayMonth, formatSigned } from '~/lib/format'
 
-const TYPE_STYLE: Record<
-  EntryRowData['type'],
-  { icon: typeof Sprout; circle: string; label: string }
-> = {
-  deposit: { icon: ArrowDownLeft, circle: 'bg-positive/15 text-positive', label: 'Aporte' },
-  yield: { icon: Sprout, circle: 'bg-accent/20 text-accent-soft', label: 'Rendimento' },
-  withdrawal: { icon: ArrowUpRight, circle: 'bg-surface-2 text-ink', label: 'Saque' },
+const TYPE_STYLE: Record<EntryRowData['type'], { icon: typeof Sprout; label: string }> = {
+  deposit: { icon: ArrowDownLeft, label: 'Aporte' },
+  yield: { icon: Sprout, label: 'Rendimento' },
+  withdrawal: { icon: ArrowUpRight, label: 'Saque' },
 }
 
 export function EntryRow({
@@ -19,12 +17,15 @@ export function EntryRow({
   /** Se informado, a linha vira um botão (abrir o lançamento para editar). */
   onSelect?: () => void
 }) {
-  const { icon: Icon, circle, label } = TYPE_STYLE[entry.type]
+  const { icon: Icon, label } = TYPE_STYLE[entry.type]
+  const tone = ENTRY_TONE[entry.type]
   const who = entry.author === 'you' ? 'você' : 'seu par'
 
   const content = (
     <>
-      <span className={`flex size-11 shrink-0 items-center justify-center rounded-full ${circle}`}>
+      <span
+        className={`flex size-11 shrink-0 items-center justify-center rounded-full ${tone.circle}`}
+      >
         <Icon className="size-5" aria-label={label} />
       </span>
       <div className="min-w-0 flex-1 text-left">
@@ -33,11 +34,7 @@ export function EntryRow({
           {entry.accountName} · {dayMonth(entry.occurredOn)} · {who}
         </p>
       </div>
-      <p
-        className={`shrink-0 text-sm font-semibold tabular-nums ${
-          entry.type === 'withdrawal' ? 'text-ink' : 'text-positive'
-        }`}
-      >
+      <p className={`shrink-0 text-sm font-semibold tabular-nums ${tone.text}`}>
         {formatSigned(entry.type, entry.amountCents)}
       </p>
     </>

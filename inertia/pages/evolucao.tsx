@@ -1,6 +1,14 @@
 import { Head, Link } from '@inertiajs/react'
 import type { InferPageProps } from '@adonisjs/inertia/types'
-import { ArrowDownLeft, ChevronDown, Download, Ellipsis, Search, Sprout } from 'lucide-react'
+import {
+  ArrowDownLeft,
+  ArrowUpRight,
+  ChevronDown,
+  Download,
+  Ellipsis,
+  Search,
+  Sprout,
+} from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type EvolutionController from '#controllers/evolution_controller'
 import { AppShell, ScreenHeader, SectionHeader } from '~/components/app_shell'
@@ -121,6 +129,7 @@ function Content({ history, entries }: Pick<Props, 'history' | 'entries'>) {
 
   const deposits = months.reduce((sum, m) => sum + m.depositsCents, 0)
   const yields = months.reduce((sum, m) => sum + m.yieldsCents, 0)
+  const withdrawals = months.reduce((sum, m) => sum + m.withdrawalsCents, 0)
 
   const [query, setQuery] = useState('')
   const [typeFilter, setTypeFilter] = useState<TypeFilter>('all')
@@ -190,10 +199,19 @@ function Content({ history, entries }: Pick<Props, 'history' | 'entries'>) {
               aportes
             </span>
             <span className="flex items-center gap-1.5">
-              <Sprout className="size-3.5 text-accent-soft" aria-hidden />
+              <Sprout className="size-3.5 text-yield" aria-hidden />
               <span className="font-semibold text-ink tabular-nums">{formatBRL(yields)}</span> de
               rendimento
             </span>
+            {withdrawals > 0 && (
+              <span className="flex items-center gap-1.5">
+                <ArrowUpRight className="size-3.5 text-negative" aria-hidden />
+                <span className="font-semibold text-ink tabular-nums">
+                  {formatBRL(withdrawals)}
+                </span>{' '}
+                em saques
+              </span>
+            )}
           </div>
 
           <div className="-mx-1 mt-4">

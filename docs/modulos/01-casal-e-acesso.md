@@ -53,7 +53,10 @@ Cada pessoa entra com seu próprio login e as duas enxergam os mesmos dados do c
 - `POST /convite/:token` cria o usuário no casal do convite e consome o convite **na mesma
   transação**, por um `UPDATE ... WHERE used_at IS NULL`: com duas abas no mesmo token, só uma
   entra. A contagem de membros é conferida de novo dentro da transação.
-- O menu do avatar do painel ganhou "Convidar parceiro(a)" (some quando o casal já tem 2).
+- **Meu perfil** (`/perfil`), aberto pelos avatares do painel: nome, e-mail e desde quando
+  você usa o app; o perfil do par (nome, e-mail, desde quando está no casal) ou, se ele ainda
+  não entrou, o botão "Convidar parceiro(a)"; e "Sair". O avatar do par no painel mostra as
+  iniciais dele (prop compartilhada `couple.partner`).
 - Variável opcional `APP_URL` (URL pública do app).
 - A tela do convite não avisa sozinha quando o par entra: ao expirar, "Gerar outro" já mostra o
   casal completo.

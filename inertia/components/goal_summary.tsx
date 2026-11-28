@@ -11,8 +11,20 @@ export function monthsText(count: number): string {
   return count === 1 ? '1 mês' : `${count} meses`
 }
 
+/** Versão curta, para o painel: só quanto falta (ou que a meta foi atingida). */
+export function GoalRemaining({ projection }: { projection: GoalProjection }) {
+  if (projection.status === 'achieved') {
+    return <span className={strong}>Meta atingida!</span>
+  }
+  return (
+    <>
+      Faltam <span className={strong}>{formatBRL(projection.remainingCents)}</span>
+    </>
+  )
+}
+
 /**
- * Frase com o resultado da projeção, igual no painel e na prévia de `/meta`:
+ * Frase com o resultado da projeção, na prévia de `/meta`:
  * quanto falta e o valor por mês (data-alvo) ou o mês previsto (valor mensal).
  */
 export function GoalSentence({

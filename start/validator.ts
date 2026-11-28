@@ -24,6 +24,9 @@ vine.messagesProvider = new SimpleMessagesProvider(
     'withoutDecimals': 'O campo {{ field }} deve ser um número inteiro.',
     'database.unique': 'Já existe uma conta com este {{ field }}.',
     'database.exists': 'Não encontramos este {{ field }}.',
+    'color.regex': 'Escolha uma cor válida para o cartão.',
+    'distinct': 'Cada conta só pode aparecer uma vez.',
+    'items.minLength': 'Escolha ao menos uma conta para fechar.',
   },
   {
     fullName: 'nome',
@@ -45,5 +48,6 @@ vine.messagesProvider = new SimpleMessagesProvider(
     accountId: 'conta',
     type: 'tipo',
     occurredOn: 'data',
+    reportedBalance: 'saldo no banco',
   }
 )

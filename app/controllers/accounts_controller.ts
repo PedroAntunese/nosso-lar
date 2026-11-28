@@ -1,6 +1,6 @@
 import { DateTime } from 'luxon'
 import type { HttpContext } from '@adonisjs/core/http'
-import Account, { ACCOUNT_COLORS } from '#models/account'
+import Account from '#models/account'
 import Entry from '#models/entry'
 import { checkAccountUpdate, checkArchive } from '#services/account_rules'
 import { buildStatement } from '#services/account_statement'
@@ -49,7 +49,6 @@ export default class AccountsController {
       account: null,
       defaultTrackingSince: currentMonth(today()),
       openingLocked: false,
-      colors: ACCOUNT_COLORS,
     })
   }
 
@@ -133,7 +132,6 @@ export default class AccountsController {
       },
       defaultTrackingSince: account.trackingSince,
       openingLocked: closedMonths.length > 0,
-      colors: ACCOUNT_COLORS,
     })
   }
 

@@ -34,21 +34,22 @@ test.group('Modelos e restrições do banco', () => {
       coupleId: couple.id,
       openingBalanceCents: 15_000_00,
       trackingSince: '2025-06',
-      color: 'emerald',
+      color: '#23a776',
     }).create()
 
     const saved = await Account.findOrFail(account.id)
     assert.equal(saved.openingBalanceCents, 15_000_00)
     assert.equal(saved.trackingSince, '2025-06')
-    assert.equal(saved.color, 'emerald')
+    assert.equal(saved.color, '#23a776')
     assert.isNull(saved.archivedAt)
     assert.isNull(saved.institution)
   })
 
   test('conta recusa cor desconhecida e saldo inicial negativo', async ({ assert }) => {
     const couple = await CoupleFactory.create()
+    await assert.rejects(() => AccountFactory.merge({ coupleId: couple.id, color: 'red' }).create())
     await assert.rejects(() =>
-      AccountFactory.merge({ coupleId: couple.id, color: 'red' as any }).create()
+      AccountFactory.merge({ coupleId: couple.id, color: '#ABCDEF' }).create()
     )
     await assert.rejects(() =>
       AccountFactory.merge({ coupleId: couple.id, openingBalanceCents: -1 }).create()

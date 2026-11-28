@@ -17,7 +17,7 @@ export default function Entrar() {
 
       <div className="relative mt-auto px-7 pt-56 pb-[max(env(safe-area-inset-bottom),2.5rem)]">
         <h1 className="text-[28px] leading-snug font-bold tracking-tight">Entrar</h1>
-        <p className="mt-2 text-sm text-muted">Que bom ver vocês de novo.</p>
+        <p className="mt-2 text-[15px] font-medium text-ink/80">Que bom ver vocês de novo.</p>
 
         <form onSubmit={submit} className="mt-8 flex flex-col gap-4" noValidate>
           <FormField

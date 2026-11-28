@@ -31,9 +31,9 @@ test.group('Seeder de demonstração', () => {
     assert.deepEqual(
       accounts.map((a) => [a.name, a.color]),
       [
-        ['PicPay', 'violet'],
-        ['Reserva CDB', 'emerald'],
-        ['Conta antiga', 'blue'],
+        ['PicPay', '#7b68ff'],
+        ['Reserva CDB', '#23a776'],
+        ['Conta antiga', '#3b82f6'],
       ]
     )
 

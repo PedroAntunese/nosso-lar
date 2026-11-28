@@ -21,13 +21,17 @@ nos componentes.
 | `accent` | `#8b7cff` | Aba ativa, links, foco |
 | `accent-strong` | `#5b4bff` | Início do gradiente |
 | `accent-soft` | `#c4b8ff` | Fim do gradiente |
-| `positive` | `#4ade80` | Aporte e rendimento (entrada) |
-| `danger` | `#f87171` | Erro de formulário e alertas (nunca saque) |
+| `positive` | `#4ade80` | Aporte |
+| `yield` | `#60a5fa` | Rendimento |
+| `negative` | `#f87171` | Saque |
+| `danger` | `#f87171` | Erro de formulário e alertas |
 
-- **Saque** aparece em `ink` com sinal de menos, não em vermelho: tirar dinheiro para o
-  apartamento não é erro. Vermelho fica reservado para alertas.
-- **Cartões de conta** têm três gradientes (`violet`, `emerald`, `blue`); cada conta guarda o seu.
-  O texto do cartão fica sempre sobre a parte mais escura do gradiente.
+- **Lançamentos por tipo** (ícone, valor e totais, em todas as telas; `inertia/lib/entry_tone.ts`):
+  aporte em `positive` (verde), rendimento em `yield` (azul), saque em `negative` (vermelho).
+  `negative` tem o mesmo tom de `danger`, mas é outro token: saque não é erro.
+- **Cartões de conta** usam a cor livre de cada conta (`#rrggbb`). O gradiente sai dela
+  (`cardGradient` em `app/utils/card_color.ts`): início mais escuro, meio na cor, fim mais claro.
+  O início escurece o quanto for preciso para o texto branco ter contraste 4,5:1.
 
 ## Tipografia
 
@@ -56,8 +60,8 @@ Valores sempre com `tabular-nums` para alinharem em lista.
 - **Cartão de conta**: gradiente, saldo, instituição e situação do último mês. Carrossel
   horizontal com encaixe e indicador de pontos.
 - **Ações rápidas**: Aporte, Rendimento, Saque, Fechar mês.
-- **Linha de lançamento**: ícone redondo do tipo, título, conta e data, valor à direita (verde
-  com `+` para entrada).
+- **Linha de lançamento**: ícone redondo do tipo, título, conta e data, valor à direita na cor
+  do tipo, com `+` ou `−`.
 - **Controle segmentado**: pílula `surface` com a opção ativa em `canvas`.
 - **Barra inferior**: Painel · Contas · Evolução · Cômodos. Aba ativa em `accent`.
 - **Gráfico de evolução**: área com linha em gradiente; o mês selecionado ganha uma coluna em

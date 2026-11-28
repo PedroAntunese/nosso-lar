@@ -5,6 +5,7 @@ import { useMemo, type FormEvent, type ReactNode } from 'react'
 import type ClosuresController from '#controllers/closures_controller'
 import { AppShell, ScreenHeader } from '~/components/app_shell'
 import { FormField } from '~/components/form_field'
+import { ENTRY_TONE } from '~/lib/entry_tone'
 import { dateLabel, formatBRL, monthLabel, parseBRL } from '~/lib/format'
 
 type Props = InferPageProps<ClosuresController, 'show'>
@@ -77,9 +78,13 @@ export default function Fechamento({
       {summary && (
         <dl className="mt-6 overflow-hidden rounded-2xl bg-surface text-sm">
           <Line label="Saldo inicial" value={formatBRL(summary.openingBalanceCents)} />
-          <Line label="Aportes" value={`+ ${formatBRL(summary.depositsCents)}`} positive />
-          <Line label="Rendimentos" value={`+ ${formatBRL(summary.yieldsCents)}`} positive />
-          <Line label="Saques" value={`− ${formatBRL(summary.withdrawalsCents)}`} />
+          <Line label="Aportes" value={`+ ${formatBRL(summary.depositsCents)}`} tone="deposit" />
+          <Line label="Rendimentos" value={`+ ${formatBRL(summary.yieldsCents)}`} tone="yield" />
+          <Line
+            label="Saques"
+            value={`− ${formatBRL(summary.withdrawalsCents)}`}
+            tone="withdrawal"
+          />
           <Line label="Saldo esperado" value={formatBRL(summary.expectedBalanceCents)} strong />
         </dl>
       )}
@@ -214,13 +219,14 @@ function Verdict({
 function Line({
   label,
   value,
-  positive,
+  tone,
   strong,
   bare,
 }: {
   label: string
   value: ReactNode
-  positive?: boolean
+  /** Cor do tipo de lançamento (aporte, rendimento, saque). */
+  tone?: keyof typeof ENTRY_TONE
   strong?: boolean
   /** Sem a faixa de cartão: linha solta dentro de outro bloco. */
   bare?: boolean
@@ -232,7 +238,7 @@ function Line({
       }`}
     >
       <dt className={strong ? '' : 'text-muted'}>{label}</dt>
-      <dd className={`tabular-nums ${positive ? 'text-positive' : ''}`}>{value}</dd>
+      <dd className={`tabular-nums ${tone ? ENTRY_TONE[tone].text : ''}`}>{value}</dd>
     </div>
   )
 }

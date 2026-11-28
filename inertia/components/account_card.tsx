@@ -1,15 +1,14 @@
 import { Link } from '@inertiajs/react'
 import { CircleCheck, CircleDashed } from 'lucide-react'
+import type { CSSProperties } from 'react'
+import { cardGradient } from '../../app/utils/card_color'
 import type { AccountCardData } from '../../app/utils/view_types'
 import { formatBRL, monthShort } from '~/lib/format'
 
-const GRADIENTS: Record<AccountCardData['color'], string> = {
-  violet: 'bg-card-violet',
-  emerald: 'bg-card-emerald',
-  blue: 'bg-card-blue',
+/** Fundo em gradiente a partir da cor da conta (cartão, bolinhas de conta nas listas). */
+export function accountGradientStyle(color: string): CSSProperties {
+  return { backgroundImage: cardGradient(color) }
 }
-
-export { GRADIENTS as ACCOUNT_GRADIENTS }
 
 export function AccountCard({
   account,
@@ -59,14 +58,24 @@ export function AccountCard({
     </>
   )
 
-  const classes = `relative isolate flex h-44 flex-col overflow-hidden rounded-3xl p-5 text-white ${GRADIENTS[account.color]} ${className}`
+  const classes = `relative isolate flex h-44 flex-col overflow-hidden rounded-3xl p-5 text-white ${className}`
+  const style = accountGradientStyle(account.color)
 
   if (href) {
     return (
-      <Link href={href} className={classes} aria-label={`${account.name}: ver detalhes`}>
+      <Link
+        href={href}
+        className={classes}
+        style={style}
+        aria-label={`${account.name}: ver detalhes`}
+      >
         {content}
       </Link>
     )
   }
-  return <article className={classes}>{content}</article>
+  return (
+    <article className={classes} style={style}>
+      {content}
+    </article>
+  )
 }

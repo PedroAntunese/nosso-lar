@@ -6,19 +6,18 @@ import {
   CalendarCheck,
   ChevronRight,
   CircleCheck,
-  Sofa,
   Sprout,
   type LucideIcon,
 } from 'lucide-react'
 import { useCallback, useRef, useState } from 'react'
 import type DashboardController from '#controllers/dashboard_controller'
-import { AccountMenu } from '~/components/account_menu'
-import { ACCOUNT_GRADIENTS, AccountCard } from '~/components/account_card'
+import { AccountCard, accountGradientStyle } from '~/components/account_card'
 import { AppShell, SectionHeader } from '~/components/app_shell'
+import { CoupleAvatars } from '~/components/couple_avatars'
 import { EntryRow } from '~/components/entry_row'
 import { EntrySheet, type SheetTarget } from '~/components/entry_sheet'
-import { GOAL_TITLE, GoalSentence } from '~/components/goal_summary'
-import { PendingClosuresSheet } from '~/components/pending_closures_sheet'
+import { GOAL_TITLE, GoalRemaining } from '~/components/goal_summary'
+import { CloseMonthSheet } from '~/components/close_month_sheet'
 import { ProgressBar } from '~/components/progress_bar'
 import { formatBRL, monthLabel } from '~/lib/format'
 
@@ -56,7 +55,7 @@ export default function Painel({
             {formatBRL(totalCents)}
           </p>
         </div>
-        <AccountMenu />
+        <CoupleAvatars />
       </header>
 
       {goal ? (
@@ -70,7 +69,7 @@ export default function Painel({
             <span className="text-sm font-semibold tabular-nums">{goal.projection.percent}%</span>
           </div>
           <p className="mt-2 text-xs text-muted">
-            <GoalSentence projection={goal.projection} targetMonth={goal.targetMonth} />
+            <GoalRemaining projection={goal.projection} />
           </p>
         </Link>
       ) : (
@@ -145,7 +144,8 @@ export default function Painel({
                 >
                   <span
                     aria-hidden
-                    className={`size-9 shrink-0 rounded-full ${ACCOUNT_GRADIENTS[item.color]}`}
+                    className="size-9 shrink-0 rounded-full"
+                    style={accountGradientStyle(item.color)}
                   />
                   <span className="min-w-0 flex-1 text-sm font-semibold">
                     Fechar {monthLabel(item.month)} de {item.accountName}
@@ -158,7 +158,8 @@ export default function Painel({
         </section>
       )}
 
-      <RoomsBlock rooms={rooms} />
+      {/* Só aparece depois da primeira compra: antes disso a lista vive em Cômodos. */}
+      {rooms.progress.purchased > 0 && <RoomsBlock rooms={rooms} />}
 
       <section className="mt-8">
         <SectionHeader
@@ -184,7 +185,9 @@ export default function Painel({
       </section>
 
       {sheet && <EntrySheet target={sheet} accounts={accounts} onClose={closeSheet} />}
-      {closingOpen && <PendingClosuresSheet pending={pendingClosures} onClose={closeClosing} />}
+      {closingOpen && (
+        <CloseMonthSheet accounts={accounts} pending={pendingClosures} onClose={closeClosing} />
+      )}
     </AppShell>
   )
 }
@@ -206,58 +209,40 @@ function RoomsBlock({ rooms }: { rooms: Props['rooms'] }) {
         }
       />
 
-      {!rooms.hasRooms ? (
-        <Link
-          href="/comodos"
-          className="flex min-h-14 items-center justify-between gap-3 rounded-2xl border border-dashed border-line px-4 py-3 hover:border-accent/60"
-        >
-          <span>
-            <span className="block text-sm font-semibold">Monte a lista de cômodos</span>
-            <span className="block text-xs text-muted">
-              Cadastre o que falta comprar em cada cômodo.
-            </span>
-          </span>
-          <Sofa className="size-5 shrink-0 text-muted" aria-hidden />
-        </Link>
-      ) : (
-        <>
-          <div className="flex items-center gap-3">
-            <ProgressBar percent={progress.percent} label="Progresso geral dos cômodos" />
-            <span className="text-sm font-semibold tabular-nums">{progress.percent}%</span>
-          </div>
-          <p className="mt-2 text-xs text-muted">
-            {progress.total === 0
-              ? 'Nenhum item cadastrado ainda.'
-              : `${progress.purchased} de ${progress.total} ${progress.total === 1 ? 'item comprado' : 'itens comprados'}`}
-          </p>
+      <div className="flex items-center gap-3">
+        <ProgressBar percent={progress.percent} label="Progresso geral dos cômodos" />
+        <span className="text-sm font-semibold tabular-nums">{progress.percent}%</span>
+      </div>
+      <p className="mt-2 text-xs text-muted">
+        {progress.purchased} de {progress.total}{' '}
+        {progress.total === 1 ? 'item comprado' : 'itens comprados'}
+      </p>
 
-          {pendingHigh.length > 0 && (
-            <ul className="mt-3">
-              {pendingHigh.map((item) => (
-                <li key={item.id}>
-                  <Link
-                    href={`/itens/${item.id}`}
-                    className="-mx-2 flex min-h-12 items-center gap-3 rounded-2xl px-2 py-2 hover:bg-surface"
-                  >
-                    <span
-                      aria-hidden
-                      className="flex size-9 shrink-0 items-center justify-center rounded-full bg-surface-2"
-                    >
-                      <CircleCheck className="size-4 text-muted" />
-                    </span>
-                    <span className="min-w-0 flex-1">
-                      <span className="block truncate text-sm font-semibold">{item.name}</span>
-                      <span className="block truncate text-xs text-muted">
-                        {item.roomName} · prioridade alta
-                      </span>
-                    </span>
-                    <ChevronRight className="size-5 shrink-0 text-muted" aria-hidden />
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          )}
-        </>
+      {pendingHigh.length > 0 && (
+        <ul className="mt-3">
+          {pendingHigh.map((item) => (
+            <li key={item.id}>
+              <Link
+                href={`/itens/${item.id}`}
+                className="-mx-2 flex min-h-12 items-center gap-3 rounded-2xl px-2 py-2 hover:bg-surface"
+              >
+                <span
+                  aria-hidden
+                  className="flex size-9 shrink-0 items-center justify-center rounded-full bg-surface-2"
+                >
+                  <CircleCheck className="size-4 text-muted" />
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate text-sm font-semibold">{item.name}</span>
+                  <span className="block truncate text-xs text-muted">
+                    {item.roomName} · prioridade alta
+                  </span>
+                </span>
+                <ChevronRight className="size-5 shrink-0 text-muted" aria-hidden />
+              </Link>
+            </li>
+          ))}
+        </ul>
       )}
     </section>
   )

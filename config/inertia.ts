@@ -26,17 +26,29 @@ const inertiaConfig = defineConfig({
         }
       }),
 
-    /** Casal do usuário logado e quantas pessoas já estão nele (1 ou 2). */
+    /**
+     * Casal do usuário logado: quantas pessoas já estão nele (1 ou 2) e o par, se já
+     * entrou (nome e iniciais, para o avatar do painel).
+     */
     couple: (ctx) =>
       ctx.inertia.always(async () => {
         const user = ctx.auth?.user
         if (!user) return null
-        const row = await db
+        const members: { id: number; full_name: string | null; email: string }[] = await db
           .from('users')
           .where('couple_id', user.coupleId)
-          .count('* as total')
-          .first()
-        return { id: user.coupleId, membersCount: Number(row?.total ?? 0) }
+          .select('id', 'full_name', 'email')
+        const partner = members.find((member) => member.id !== user.id)
+        return {
+          id: user.coupleId,
+          membersCount: members.length,
+          partner: partner
+            ? {
+                fullName: partner.full_name,
+                initials: initialsOf(partner.full_name, partner.email),
+              }
+            : null,
+        }
       }),
   },
 

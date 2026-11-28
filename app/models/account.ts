@@ -4,12 +4,9 @@ import type { BelongsTo, HasMany } from '@adonisjs/lucid/types/relations'
 import Couple from '#models/couple'
 import Entry from '#models/entry'
 import MonthlyClosure from '#models/monthly_closure'
+import type { CardColor } from '#utils/card_color'
 import type { Cents } from '#utils/money'
 import type { YearMonth } from '#utils/year_month'
-
-export type AccountColor = 'violet' | 'emerald' | 'blue'
-
-export const ACCOUNT_COLORS: readonly AccountColor[] = ['violet', 'emerald', 'blue']
 
 export default class Account extends BaseModel {
   @column({ isPrimary: true })
@@ -24,8 +21,9 @@ export default class Account extends BaseModel {
   @column()
   declare institution: string | null
 
+  /** Cor do cartão, `#rrggbb` (ver utils/card_color.ts). */
   @column()
-  declare color: AccountColor
+  declare color: CardColor
 
   /** Saldo inicial em centavos, inteiro ≥ 0 (D21). */
   @column()

@@ -8,6 +8,7 @@ import { AppShell, ScreenHeader, SectionHeader } from '~/components/app_shell'
 import { ConfirmDialog } from '~/components/confirm_dialog'
 import { EntryRow } from '~/components/entry_row'
 import { EntrySheet, type SheetTarget } from '~/components/entry_sheet'
+import { ENTRY_TONE } from '~/lib/entry_tone'
 import { dateLabel, formatBRL, monthLabel } from '~/lib/format'
 
 type Props = InferPageProps<AccountsController, 'show'>
@@ -133,9 +134,13 @@ export default function ContaDetalhe({
             />
 
             <dl className="grid grid-cols-3 gap-2 rounded-2xl bg-surface p-3 text-xs">
-              <Total label="Aportes" value={`+ ${formatBRL(month.depositsCents)}`} positive />
-              <Total label="Rendimentos" value={`+ ${formatBRL(month.yieldsCents)}`} positive />
-              <Total label="Saques" value={`− ${formatBRL(month.withdrawalsCents)}`} />
+              <Total label="Aportes" value={`+ ${formatBRL(month.depositsCents)}`} tone="deposit" />
+              <Total label="Rendimentos" value={`+ ${formatBRL(month.yieldsCents)}`} tone="yield" />
+              <Total
+                label="Saques"
+                value={`− ${formatBRL(month.withdrawalsCents)}`}
+                tone="withdrawal"
+              />
             </dl>
 
             <ClosureNote
@@ -230,15 +235,19 @@ export default function ContaDetalhe({
   )
 }
 
-function Total({ label, value, positive }: { label: string; value: string; positive?: boolean }) {
+function Total({
+  label,
+  value,
+  tone,
+}: {
+  label: string
+  value: string
+  tone: keyof typeof ENTRY_TONE
+}) {
   return (
     <div>
       <dt className="text-muted">{label}</dt>
-      <dd
-        className={`mt-0.5 font-semibold tabular-nums ${positive ? 'text-positive' : 'text-ink'}`}
-      >
-        {value}
-      </dd>
+      <dd className={`mt-0.5 font-semibold tabular-nums ${ENTRY_TONE[tone].text}`}>{value}</dd>
     </div>
   )
 }

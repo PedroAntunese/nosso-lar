@@ -4,9 +4,11 @@
  */
 
 import type { EntryType } from '#services/closure_reconciliation'
+import type { CardColor } from '#utils/card_color'
 import type { Cents } from '#utils/money'
 
-export type AccountColor = 'violet' | 'emerald' | 'blue'
+/** Cor do cartão, `#rrggbb`. */
+export type AccountColor = CardColor
 
 export interface AccountCardData {
   id: number

@@ -1,17 +1,26 @@
 import { Head, useForm } from '@inertiajs/react'
 import type { InferPageProps } from '@adonisjs/inertia/types'
-import { Check } from 'lucide-react'
+import { Check, Pipette } from 'lucide-react'
 import type { FormEvent } from 'react'
 import type AccountsController from '#controllers/accounts_controller'
-import { ACCOUNT_GRADIENTS } from '~/components/account_card'
+import { CARD_COLOR_PRESETS, DEFAULT_CARD_COLOR } from '../../app/utils/card_color'
+import { AccountCard, accountGradientStyle } from '~/components/account_card'
 import { AppShell, ScreenHeader } from '~/components/app_shell'
 import { FormField } from '~/components/form_field'
+import { parseBRL } from '~/lib/format'
 
 type CreateProps = InferPageProps<AccountsController, 'create'>
 type EditProps = InferPageProps<AccountsController, 'edit'>
 type Props = CreateProps | EditProps
 
-const COLOR_NAMES = { violet: 'Violeta', emerald: 'Esmeralda', blue: 'Azul' } as const
+/** Saldo do cartão de prévia: o que estiver digitado, ou zero se ainda não for um valor. */
+function previewCents(text: string): number {
+  try {
+    return Math.max(parseBRL(text.trim() || '0'), 0)
+  } catch {
+    return 0
+  }
+}
 
 /** `123456` -> `1.234,56`, para preencher o campo de saldo inicial. */
 function centsToField(cents: number): string {
@@ -19,11 +28,11 @@ function centsToField(cents: number): string {
   return `${reais},${String(cents % 100).padStart(2, '0')}`
 }
 
-export default function ContaForm({ account, defaultTrackingSince, openingLocked, colors }: Props) {
+export default function ContaForm({ account, defaultTrackingSince, openingLocked }: Props) {
   const form = useForm({
     name: account?.name ?? '',
     institution: account?.institution ?? '',
-    color: account?.color ?? 'violet',
+    color: account?.color ?? DEFAULT_CARD_COLOR,
     openingBalance: account ? centsToField(account.openingBalanceCents) : '',
     trackingSince: defaultTrackingSince,
   })
@@ -85,27 +94,38 @@ export default function ContaForm({ account, defaultTrackingSince, openingLocked
 
         <fieldset>
           <legend className="mb-1.5 text-xs font-medium text-muted">Cor do cartão</legend>
-          <div role="radiogroup" className="grid grid-cols-3 gap-3">
-            {colors.map((color) => {
-              const active = data.color === color
+          <div aria-hidden className="pointer-events-none">
+            <AccountCard
+              account={{
+                name: data.name.trim() || 'Nova conta',
+                institution: data.institution.trim() || null,
+                color: data.color,
+                balanceCents: previewCents(data.openingBalance),
+              }}
+            />
+          </div>
+
+          <div className="mt-3 grid grid-cols-7 gap-2">
+            {CARD_COLOR_PRESETS.map((preset) => {
+              const active = data.color === preset.hex
               return (
                 <button
-                  key={color}
+                  key={preset.hex}
                   type="button"
-                  role="radio"
-                  aria-checked={active}
-                  onClick={() => setData('color', color)}
-                  className={`relative flex h-16 items-end rounded-2xl p-2.5 text-xs font-semibold text-white ring-offset-2 ring-offset-canvas ${ACCOUNT_GRADIENTS[color]} ${
+                  aria-pressed={active}
+                  aria-label={preset.name}
+                  title={preset.name}
+                  onClick={() => setData('color', preset.hex)}
+                  style={accountGradientStyle(preset.hex)}
+                  className={`flex aspect-square w-full items-center justify-center rounded-full text-white ring-offset-2 ring-offset-canvas ${
                     active ? 'ring-2 ring-accent' : ''
                   }`}
                 >
-                  {COLOR_NAMES[color]}
-                  {active && (
-                    <Check className="absolute top-2 right-2 size-4" aria-hidden strokeWidth={3} />
-                  )}
+                  {active && <Check className="size-4" aria-hidden strokeWidth={3} />}
                 </button>
               )
             })}
+            <CustomColor value={data.color} onChange={(color) => setData('color', color)} />
           </div>
           {errors.color && (
             <p role="alert" className="mt-1.5 text-xs text-danger">
@@ -149,5 +169,32 @@ export default function ContaForm({ account, defaultTrackingSince, openingLocked
         </button>
       </form>
     </AppShell>
+  )
+}
+
+/** Seletor de cor do aparelho, para qualquer cor fora dos atalhos. */
+function CustomColor({ value, onChange }: { value: string; onChange: (color: string) => void }) {
+  const custom = !CARD_COLOR_PRESETS.some((preset) => preset.hex === value)
+  return (
+    <label
+      title="Escolher outra cor"
+      style={custom ? accountGradientStyle(value) : undefined}
+      className={`relative flex aspect-square w-full cursor-pointer items-center justify-center rounded-full text-white ring-offset-2 ring-offset-canvas focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-accent ${
+        custom ? 'ring-2 ring-accent' : 'bg-spectrum'
+      }`}
+    >
+      {custom ? (
+        <Check className="size-4" aria-hidden strokeWidth={3} />
+      ) : (
+        <Pipette className="size-4 drop-shadow" aria-hidden />
+      )}
+      <span className="sr-only">Escolher outra cor</span>
+      <input
+        type="color"
+        value={value}
+        onChange={(event) => onChange(event.target.value.toLowerCase())}
+        className="absolute inset-0 size-full cursor-pointer opacity-0"
+      />
+    </label>
   )
 }
