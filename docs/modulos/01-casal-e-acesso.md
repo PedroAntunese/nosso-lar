@@ -19,9 +19,22 @@ Cada pessoa entra com seu próprio login e as duas enxergam os mesmos dados do c
 ## Modelo
 
 - `couples`: `id`, `created_at`
-- `users`: `id`, `couple_id`, `full_name`, `email`, `password`, timestamps
+- `users`: `id`, `couple_id` (obrigatório), `full_name`, `email` (único), `password`, timestamps
 - `couple_invites`: `id`, `couple_id`, `token_hash`, `created_by`, `expires_at`, `used_at`,
   `used_by`
+
+## Implementado (T1)
+
+- `/cadastro` cria o usuário e um casal novo, numa transação, e já abre a sessão. `/entrar` e
+  `/sair` (POST). Visitante em `/` vai para `/boas-vindas`; em qualquer outra tela do app, para
+  `/entrar`. Logado não abre as telas de visitante: vai para o painel.
+- E-mail e senha errados dão a mesma mensagem ("E-mail ou senha incorretos."), para não revelar
+  quais e-mails existem.
+- O Inertia expõe a toda tela `user` (id, nome, e-mail, iniciais) e `couple` (id, `membersCount`),
+  ambos `null` para visitante.
+- `currentCoupleId(ctx)` (`app/utils/couple.ts`) devolve o casal do usuário logado. Toda consulta
+  de negócio filtra por ele.
+- `couple_invites` ainda não existe: é da T2.
 
 ## Telas
 

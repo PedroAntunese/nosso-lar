@@ -16,6 +16,9 @@ Cadastrar onde o dinheiro está guardado e mostrar o saldo de cada lugar.
 - `accounts`: `id`, `couple_id`, `name`, `institution`, `color`, `archived_at`, timestamps
 - Saldo inicial: colunas `opening_balance_cents` (inteiro ≥ 0) e `tracking_since` (`YYYY-MM`) em `accounts` (D21).
 
+O banco garante `color` em `violet | emerald | blue` e `opening_balance_cents ≥ 0`. A conta
+nunca é excluída; se um dia for, os lançamentos e fechamentos vão junto (`ON DELETE CASCADE`).
+
 ## Telas
 
 - Lista de contas com saldo atual e status do último mês (aberto ou fechado)

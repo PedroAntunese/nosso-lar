@@ -1,5 +1,7 @@
 import { defineConfig } from '@adonisjs/inertia'
 import type { InferSharedProps } from '@adonisjs/inertia/types'
+import db from '@adonisjs/lucid/services/db'
+import { initialsOf } from '#utils/initials'
 
 const inertiaConfig = defineConfig({
   /**
@@ -11,7 +13,31 @@ const inertiaConfig = defineConfig({
    * Data that should be shared with all rendered pages
    */
   sharedData: {
-    // user: (ctx) => ctx.inertia.always(() => ctx.auth.user),
+    /** Usuário logado (ou `null` para visitante). */
+    user: (ctx) =>
+      ctx.inertia.always(() => {
+        const user = ctx.auth?.user
+        if (!user) return null
+        return {
+          id: user.id,
+          fullName: user.fullName,
+          email: user.email,
+          initials: initialsOf(user.fullName, user.email),
+        }
+      }),
+
+    /** Casal do usuário logado e quantas pessoas já estão nele (1 ou 2). */
+    couple: (ctx) =>
+      ctx.inertia.always(async () => {
+        const user = ctx.auth?.user
+        if (!user) return null
+        const row = await db
+          .from('users')
+          .where('couple_id', user.coupleId)
+          .count('* as total')
+          .first()
+        return { id: user.coupleId, membersCount: Number(row?.total ?? 0) }
+      }),
   },
 
   /**
@@ -19,8 +45,8 @@ const inertiaConfig = defineConfig({
    */
   ssr: {
     enabled: false,
-    entrypoint: 'inertia/app/ssr.tsx'
-  }
+    entrypoint: 'inertia/app/ssr.tsx',
+  },
 })
 
 export default inertiaConfig

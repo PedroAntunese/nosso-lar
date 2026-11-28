@@ -8,11 +8,38 @@
 */
 
 import router from '@adonisjs/core/services/router'
+import { middleware } from '#start/kernel'
 
-const AppPagesController = () => import('#controllers/app_pages_controller')
+const WelcomeController = () => import('#controllers/welcome_controller')
+const RegistrationsController = () => import('#controllers/registrations_controller')
+const SessionsController = () => import('#controllers/sessions_controller')
+const DashboardController = () => import('#controllers/dashboard_controller')
+const AccountsController = () => import('#controllers/accounts_controller')
+const EvolutionController = () => import('#controllers/evolution_controller')
+const RoomsController = () => import('#controllers/rooms_controller')
 
-router.get('/', [AppPagesController, 'dashboard']).as('dashboard')
-router.get('/boas-vindas', [AppPagesController, 'welcome']).as('welcome')
-router.get('/contas', [AppPagesController, 'accounts']).as('accounts')
-router.get('/evolucao', [AppPagesController, 'evolution']).as('evolution')
-router.get('/comodos', [AppPagesController, 'rooms']).as('rooms')
+/*
+| Visitante: só quem não está logado. Logado vai para o painel.
+*/
+router
+  .group(() => {
+    router.get('/boas-vindas', [WelcomeController, 'index']).as('welcome')
+    router.get('/cadastro', [RegistrationsController, 'create']).as('signup')
+    router.post('/cadastro', [RegistrationsController, 'store'])
+    router.get('/entrar', [SessionsController, 'create']).as('login')
+    router.post('/entrar', [SessionsController, 'store'])
+  })
+  .use(middleware.guest())
+
+/*
+| App: tudo exige login. Rotas novas entram neste grupo.
+*/
+router
+  .group(() => {
+    router.post('/sair', [SessionsController, 'destroy']).as('logout')
+    router.get('/', [DashboardController, 'index']).as('dashboard')
+    router.get('/contas', [AccountsController, 'index']).as('accounts')
+    router.get('/evolucao', [EvolutionController, 'index']).as('evolution')
+    router.get('/comodos', [RoomsController, 'index']).as('rooms')
+  })
+  .use(middleware.auth())

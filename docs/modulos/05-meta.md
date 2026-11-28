@@ -34,6 +34,9 @@ O casal define o **valor da meta** e escolhe um modo:
 - `goals`: `id`, `couple_id`, `target_cents`, `mode` (`by_date` | `by_monthly_amount`),
   `target_month` (`YYYY-MM`, se por data), `monthly_amount_cents` (se por valor), timestamps
 
+O banco garante um `goals` por casal, `target_cents > 0` e `mode` em
+`by_date | by_monthly_amount`. Qual campo é obrigatório em cada modo é validado pelo app (T4).
+
 ## Telas
 
 - Configurar meta: valor, modo e o campo do modo escolhido

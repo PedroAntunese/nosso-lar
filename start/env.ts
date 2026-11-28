@@ -20,6 +20,13 @@ export default await Env.create(new URL('../', import.meta.url), {
 
   /*
   |----------------------------------------------------------
+  | Arquivo do SQLite, dentro de tmp/ (padrão: db.sqlite3)
+  |----------------------------------------------------------
+  */
+  DB_FILENAME: Env.schema.string.optional(),
+
+  /*
+  |----------------------------------------------------------
   | Variables for configuring session package
   |----------------------------------------------------------
   */

@@ -1,12 +1,12 @@
 import { Head } from '@inertiajs/react'
 import type { InferPageProps } from '@adonisjs/inertia/types'
 import { Plus } from 'lucide-react'
-import type AppPagesController from '#controllers/app_pages_controller'
+import type AccountsController from '#controllers/accounts_controller'
 import { AccountCard } from '~/components/account_card'
 import { AppShell, ScreenHeader } from '~/components/app_shell'
 import { formatBRL } from '~/lib/format'
 
-type Props = InferPageProps<AppPagesController, 'accounts'>
+type Props = InferPageProps<AccountsController, 'index'>
 
 export default function Contas({ totalCents, accounts }: Props) {
   return (
