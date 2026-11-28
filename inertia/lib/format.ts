@@ -1,6 +1,6 @@
-import { formatBRL } from '../../app/utils/money'
+import { formatBRL, parseBRL } from '../../app/utils/money'
 
-export { formatBRL }
+export { formatBRL, parseBRL }
 
 const MONTHS = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez']
 
@@ -22,4 +22,10 @@ export function dayMonth(date: string): string {
 /** Entrada com `+`, saída com `−`: o sinal nunca depende só da cor. */
 export function formatSigned(type: 'deposit' | 'yield' | 'withdrawal', cents: number): string {
   return `${type === 'withdrawal' ? '−' : '+'} ${formatBRL(cents)}`
+}
+
+/** `123456` -> `1.234,56`, para preencher um campo de valor em reais. */
+export function centsToField(cents: number): string {
+  const reais = String(Math.floor(cents / 100)).replace(/\B(?=(\d{3})+(?!\d))/g, '.')
+  return `${reais},${String(cents % 100).padStart(2, '0')}`
 }

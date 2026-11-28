@@ -37,10 +37,22 @@ O casal define o **valor da meta** e escolhe um modo:
 O banco garante um `goals` por casal, `target_cents > 0` e `mode` em
 `by_date | by_monthly_amount`. Qual campo é obrigatório em cada modo é validado pelo app (T4).
 
+## Implementação (T4)
+
+- `app/services/goal_projection.ts`: `projectGoal`, função pura. Devolve `status` (`achieved`,
+  `overdue` ou `on_track`), falta, percentual inteiro (para baixo; 100 só ao atingir) e, por modo,
+  `monthsLeft` + `monthlyNeededCents` ou `monthsNeeded` + `projectedMonth`. A tela `/meta` importa a
+  mesma função para a prévia ao vivo.
+- Rotas: `GET /meta` (tela) e `PUT /meta` (cria ou troca a meta do casal e volta ao painel).
+- Validação em `app/validators/goal.ts`: o campo do modo escolhido é obrigatório; o do outro modo é
+  descartado.
+- O painel recebe `goal` (com a projeção) ou `null`; sem meta, mostra o convite "Defina a meta do
+  apartamento". Provisórios P15 a P19 em [pontos-em-aberto.md](../pontos-em-aberto.md).
+
 ## Telas
 
 - Configurar meta: valor, modo e o campo do modo escolhido
-- Cartão no painel: barra de progresso, quanto falta, valor por mês ou mês previsto
+- Bloco no painel: barra de progresso, quanto falta, valor por mês ou mês previsto; leva a `/meta`
 
 ## Decisões aplicadas
 
