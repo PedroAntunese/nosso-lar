@@ -5,11 +5,13 @@ import Account from '#models/account'
 import Couple from '#models/couple'
 import Entry from '#models/entry'
 import Goal from '#models/goal'
+import Room from '#models/room'
+import RoomItem from '#models/room_item'
 import MonthlyClosure from '#models/monthly_closure'
 import User from '#models/user'
 import { computeBalance } from '#services/account_balance'
 import { reconcileClosure } from '#services/closure_reconciliation'
-import { demoSnapshot } from '#services/demo_data'
+import { demoScenario } from '#database/demo/scenario'
 import { addMonths, monthOfDate, monthRange } from '#utils/year_month'
 import type { Cents } from '#utils/money'
 
@@ -18,14 +20,13 @@ export const DEMO_EMAILS = { you: 'demo@nossolar.app', partner: 'par@nossolar.ap
 
 /** Último mês fechado no cenário de demonstração. */
 const LAST_CLOSED_MONTH = '2026-10'
-/** Primeiro mês acompanhado, igual ao de `demo_data.ts`. */
+/** Primeiro mês acompanhado, igual ao de `database/demo/scenario.ts`. */
 const TRACKING_SINCE = '2025-06'
-/** O que a "Conta antiga" já tinha quando o acompanhamento começou (ver `demo_data.ts`). */
+/** O que a "Conta antiga" já tinha quando o acompanhamento começou (ver `database/demo/scenario.ts`). */
 const OPENING_BALANCES: Record<string, Cents> = { 'Conta antiga': 15_000_00 }
 
 /**
- * Casal de demonstração com os mesmos números das telas fictícias
- * (`demo_data.ts`): 3 contas, lançamentos de jun/2025 a nov/2026, fechamentos
+ * Casal de demonstração, gerado por `database/demo/scenario.ts`: 3 contas, lançamentos de jun/2025 a nov/2026, fechamentos
  * até out/2026 e a meta do apartamento.
  *
  *   node ace db:seed --files database/seeders/demo_seeder.ts
@@ -43,7 +44,7 @@ export default class DemoSeeder extends BaseSeeder {
       return
     }
 
-    const snapshot = demoSnapshot()
+    const snapshot = demoScenario()
 
     await db.transaction(async (trx) => {
       const opts = { client: trx }
@@ -69,7 +70,7 @@ export default class DemoSeeder extends BaseSeeder {
       )
       const authors = { you: you.id, partner: partner.id }
 
-      // Contas, na mesma ordem e com as mesmas cores das telas fictícias.
+      // Contas, na ordem e com as cores do cenário.
       const accountIds = new Map<number, number>()
       const accounts: Account[] = []
       for (const demo of snapshot.accounts) {
@@ -139,7 +140,7 @@ export default class DemoSeeder extends BaseSeeder {
         }
       }
 
-      // Meta: a mesma das telas fictícias, por data-alvo.
+      // Meta: por data-alvo.
       await Goal.create(
         {
           coupleId: couple.id,
@@ -150,6 +151,40 @@ export default class DemoSeeder extends BaseSeeder {
         },
         opts
       )
+
+      // Cômodos de exemplo, para o painel mostrar o progresso e os itens prioritários.
+      const sample: [string, [string, 'high' | 'medium' | 'low', boolean][]][] = [
+        [
+          'Cozinha',
+          [
+            ['Geladeira', 'high', false],
+            ['Fogão', 'high', true],
+            ['Micro-ondas', 'medium', false],
+          ],
+        ],
+        [
+          'Sala',
+          [
+            ['Sofá', 'high', false],
+            ['Rack para TV', 'medium', true],
+            ['Tapete', 'low', false],
+          ],
+        ],
+        ['Quarto', [['Cama box', 'high', false]]],
+      ]
+      for (const [position, [name, items]] of sample.entries()) {
+        const room = await Room.create({ coupleId: couple.id, name, position }, opts)
+        await RoomItem.createMany(
+          items.map(([itemName, priority, purchased]) => ({
+            roomId: room.id,
+            name: itemName,
+            kind: 'product' as const,
+            priority,
+            purchasedAt: purchased ? DateTime.fromISO('2026-11-10T12:00:00') : null,
+          })),
+          opts
+        )
+      }
     })
   }
 }

@@ -6,7 +6,7 @@ import MonthlyClosure from '#models/monthly_closure'
 import User from '#models/user'
 import DemoSeeder, { DEMO_EMAILS, DEMO_PASSWORD } from '#database/seeders/demo_seeder'
 import { computeBalance } from '#services/account_balance'
-import { demoSnapshot } from '#services/demo_data'
+import { demoScenario } from '#database/demo/scenario'
 
 async function runSeeder() {
   await new DemoSeeder(db.connection()).run()
@@ -55,7 +55,7 @@ test.group('Seeder de demonstração', () => {
     assert.equal(goal.targetMonth, '2028-06')
   })
 
-  test('o total guardado bate com as telas fictícias', async ({ assert }) => {
+  test('o total guardado bate com o cenário de demonstração', async ({ assert }) => {
     await runSeeder()
 
     let total = 0
@@ -65,7 +65,7 @@ test.group('Seeder de demonstração', () => {
         entries: account.entries,
       })
     }
-    assert.equal(total, demoSnapshot().totalCents)
+    assert.equal(total, demoScenario().totalCents)
   })
 
   test('cada fechamento parte do saldo informado no anterior', async ({ assert }) => {

@@ -54,5 +54,6 @@ Factories em `database/factories/`.
 | `tests/unit/` | Testes das regras puras |
 | `inertia/pages/` | Telas React |
 | `inertia/components/` | Componentes visuais (cartão de conta, gráfico, navegação) |
-| `app/services/demo_data.ts` | Dados fictícios das telas, até os módulos reais existirem |
+| `app/services/evolution.ts` | Histórico do total guardado mês a mês (puro) |
+| `database/demo/scenario.ts` | Cenário fictício que só o seeder de demonstração usa |
 | `docs/` | Decisões, pontos em aberto, design e spec dos 8 módulos |

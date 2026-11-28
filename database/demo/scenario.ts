@@ -1,16 +1,15 @@
 /**
- * Dados FICTÍCIOS para o protótipo visual.
+ * Cenário FICTÍCIO usado só pelo seeder de demonstração (`demo_seeder.ts`).
  *
- * Alimentam as telas enquanto os módulos de contas, lançamentos, fechamento e
- * meta não existem no banco. Os números são determinísticos e coerentes com a
- * regra de conferência: o total de cada mês é o do mês anterior + aportes +
- * rendimentos − saques. Apagar este arquivo quando os módulos reais chegarem.
+ * Nenhuma tela lê isto: o app mostra dados reais do banco. Os números são
+ * determinísticos e coerentes com a regra de conferência: o total de cada mês é o
+ * do mês anterior + aportes + rendimentos − saques.
  */
 
 import type { EntryType } from '#services/closure_reconciliation'
 import type { Cents } from '#utils/money'
+import type { AccountColor } from '#utils/view_types'
 
-export type AccountColor = 'violet' | 'emerald' | 'blue'
 export type Author = 'you' | 'partner'
 
 export interface DemoAccount {
@@ -96,7 +95,7 @@ const WITHDRAWALS: Record<number, { title: string; amountCents: Cents; accountId
   13: { title: 'Sinal dos móveis planejados', amountCents: 1_500_00, accountId: 1 },
 }
 
-export function demoSnapshot(): DemoSnapshot {
+export function demoScenario(): DemoSnapshot {
   const accountName = (id: number) => ACCOUNTS.find((a) => a.id === id)!.name
   const entries: DemoEntry[] = []
   const history: DemoMonth[] = []

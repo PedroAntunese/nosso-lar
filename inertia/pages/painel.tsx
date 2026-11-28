@@ -5,20 +5,22 @@ import {
   ArrowUpRight,
   CalendarCheck,
   ChevronRight,
+  CircleCheck,
+  Sofa,
   Sprout,
   type LucideIcon,
 } from 'lucide-react'
 import { useCallback, useRef, useState } from 'react'
 import type DashboardController from '#controllers/dashboard_controller'
 import { AccountMenu } from '~/components/account_menu'
-import { AccountCard } from '~/components/account_card'
+import { ACCOUNT_GRADIENTS, AccountCard } from '~/components/account_card'
 import { AppShell, SectionHeader } from '~/components/app_shell'
 import { EntryRow } from '~/components/entry_row'
 import { EntrySheet, type SheetTarget } from '~/components/entry_sheet'
 import { GOAL_TITLE, GoalSentence } from '~/components/goal_summary'
 import { PendingClosuresSheet } from '~/components/pending_closures_sheet'
 import { ProgressBar } from '~/components/progress_bar'
-import { formatBRL } from '~/lib/format'
+import { formatBRL, monthLabel } from '~/lib/format'
 
 type Props = InferPageProps<DashboardController, 'index'>
 
@@ -34,6 +36,7 @@ export default function Painel({
   accounts,
   goal,
   pendingClosures,
+  rooms,
   recentEntries,
 }: Props) {
   const [sheet, setSheet] = useState<SheetTarget | null>(null)
@@ -128,6 +131,33 @@ export default function Painel({
         ))}
       </section>
 
+      {pendingClosures.length > 0 && (
+        <section aria-label="Pendências" className="mt-8">
+          <SectionHeader title="Pendências" />
+          <ul className="flex flex-col gap-2">
+            {pendingClosures.map((item) => (
+              <li key={item.accountId}>
+                <Link
+                  href={`/contas/${item.accountId}/fechar/${item.month}`}
+                  className="flex min-h-14 items-center gap-3 rounded-2xl bg-surface p-3 hover:ring-1 hover:ring-accent/60"
+                >
+                  <span
+                    aria-hidden
+                    className={`size-9 shrink-0 rounded-full ${ACCOUNT_GRADIENTS[item.color]}`}
+                  />
+                  <span className="min-w-0 flex-1 text-sm font-semibold">
+                    Fechar {monthLabel(item.month)} de {item.accountName}
+                  </span>
+                  <ChevronRight className="size-5 shrink-0 text-muted" aria-hidden />
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      <RoomsBlock rooms={rooms} />
+
       <section className="mt-8">
         <SectionHeader
           title="Lançamentos"
@@ -154,6 +184,80 @@ export default function Painel({
       {sheet && <EntrySheet target={sheet} accounts={accounts} onClose={closeSheet} />}
       {closingOpen && <PendingClosuresSheet pending={pendingClosures} onClose={closeClosing} />}
     </AppShell>
+  )
+}
+
+function RoomsBlock({ rooms }: { rooms: Props['rooms'] }) {
+  const { progress, pendingHigh } = rooms
+
+  return (
+    <section aria-label="Cômodos" className="mt-8">
+      <SectionHeader
+        title="Cômodos"
+        action={
+          <Link
+            href="/comodos"
+            className="flex items-center gap-0.5 text-xs font-medium text-muted hover:text-ink"
+          >
+            Ver todos <ChevronRight className="size-4" aria-hidden />
+          </Link>
+        }
+      />
+
+      {!rooms.hasRooms ? (
+        <Link
+          href="/comodos"
+          className="flex min-h-14 items-center justify-between gap-3 rounded-2xl border border-dashed border-line px-4 py-3 hover:border-accent/60"
+        >
+          <span>
+            <span className="block text-sm font-semibold">Monte a lista de cômodos</span>
+            <span className="block text-xs text-muted">
+              Cadastre o que falta comprar em cada cômodo.
+            </span>
+          </span>
+          <Sofa className="size-5 shrink-0 text-muted" aria-hidden />
+        </Link>
+      ) : (
+        <>
+          <div className="flex items-center gap-3">
+            <ProgressBar percent={progress.percent} label="Progresso geral dos cômodos" />
+            <span className="text-sm font-semibold tabular-nums">{progress.percent}%</span>
+          </div>
+          <p className="mt-2 text-xs text-muted">
+            {progress.total === 0
+              ? 'Nenhum item cadastrado ainda.'
+              : `${progress.purchased} de ${progress.total} ${progress.total === 1 ? 'item comprado' : 'itens comprados'}`}
+          </p>
+
+          {pendingHigh.length > 0 && (
+            <ul className="mt-3">
+              {pendingHigh.map((item) => (
+                <li key={item.id}>
+                  <Link
+                    href={`/itens/${item.id}`}
+                    className="-mx-2 flex min-h-12 items-center gap-3 rounded-2xl px-2 py-2 hover:bg-surface"
+                  >
+                    <span
+                      aria-hidden
+                      className="flex size-9 shrink-0 items-center justify-center rounded-full bg-surface-2"
+                    >
+                      <CircleCheck className="size-4 text-muted" />
+                    </span>
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate text-sm font-semibold">{item.name}</span>
+                      <span className="block truncate text-xs text-muted">
+                        {item.roomName} · prioridade alta
+                      </span>
+                    </span>
+                    <ChevronRight className="size-5 shrink-0 text-muted" aria-hidden />
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          )}
+        </>
+      )}
+    </section>
   )
 }
 

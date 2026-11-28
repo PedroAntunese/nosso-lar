@@ -217,6 +217,55 @@ registra aqui, no formato abaixo, em vez de mudar `decisoes.md`.
   segue D22: só contas ativas.
 - Onde mudar: `accountsSheet` e `investedCents` em `app/services/export_rows.ts`.
 
+### P18. Salvar a meta e remover a meta (tarefa T4)
+- Situação: a spec não diz para onde ir depois de salvar nem se a meta pode ser apagada.
+- Escolha provisória: depois de salvar, volta ao painel (onde o resultado aparece). Não há botão
+  para excluir a meta na primeira versão; só editar e trocar de modo.
+- Onde mudar: `GoalsController.save` (`app/controllers/goals_controller.ts`) e `inertia/pages/meta.tsx`.
+
+### P19. "Já investido" inclui lançamentos de data futura (tarefa T4)
+- Situação: D22 define "já investido" como a soma dos saldos das contas ativas; P10 aceita
+  lançamentos com data futura.
+- Escolha provisória: o saldo (e portanto o "já investido") conta todos os lançamentos da conta,
+  inclusive os datados no futuro, igual ao saldo mostrado em Contas.
+- Onde mudar: `investedCents` em `app/utils/goal_queries.ts` (e `balancesByAccount`).
+
+### P25. Até quando vai o histórico da Evolução (tarefa T7)
+- Situação: P10 aceita lançamentos com data futura; D22 não diz se eles entram no histórico.
+- Escolha provisória: o gráfico vai até o mês atual e ignora lançamentos de meses futuros. Por isso
+  o último mês pode ficar abaixo do "total guardado" do painel (que, como em P19, inclui os
+  lançamentos futuros) enquanto existirem lançamentos assim.
+- Onde mudar: `buildEvolution` em `app/services/evolution.ts` (parâmetro `currentMonth`).
+
+### P26. Quais contas entram na Evolução (tarefa T7)
+- Situação: a spec não diz se contas arquivadas entram no histórico.
+- Escolha provisória: só as contas ativas, como no total guardado (D22, D25). Arquivar uma conta
+  (saldo zero) remove o saldo inicial e os lançamentos dela dos meses passados do gráfico.
+- Onde mudar: `EvolutionController.index` e `evolutionOf` em `app/utils/dashboard_queries.ts`.
+
+### P27. Quando um mês aparece como "Conferido" (tarefa T7)
+- Situação: a tarefa pede marcar meses com "todas as contas fechadas", sem tratar contas que ainda
+  não existiam naquele mês.
+- Escolha provisória: conta só conta a partir do seu mês de início; mês com fechamento reaberto não
+  é conferido; mês sem nenhuma conta acompanhada nunca é conferido. O mês em andamento nunca é
+  conferido, pois ainda não pode ser fechado (P21).
+- Onde mudar: campo `reconciled` em `buildEvolution`.
+
+### P28. Lançamento anterior ao mês de início da conta (tarefa T7)
+- Situação: D21 diz que não há lançamentos antes do mês de início; o banco não impede.
+- Escolha provisória: se existir, o lançamento é somado ao primeiro mês da conta no histórico, para
+  o total bater com o saldo exibido em Contas.
+- Onde mudar: `buildEvolution` (`app/services/evolution.ts`).
+
+### P29. Cômodos no painel e estados vazios (tarefa T7)
+- Situação: a spec diz "próximos itens de prioridade alta", sem definir a ordem, e não descreve os
+  estados vazios.
+- Escolha provisória: itens de prioridade alta não comprados, na ordem dos cômodos e, dentro do
+  cômodo, na ordem de criação; no máximo 3. A lista de lançamentos da Evolução mostra 50 por vez. O
+  menu "…" da Evolução ficou só com o item "Exportar planilha" da T8.
+- Onde mudar: `pendingHighPriorityItems` em `app/services/room_highlights.ts` e `PAGE_SIZE` em
+  `inertia/pages/evolucao.tsx`.
+
 ### P33. Colunas de data, hora e meta sem cadastro (tarefa T8)
 - Situação: a spec manda datas como data da planilha, mas não cobre mês nem hora, nem a Meta sem
   cadastro.
