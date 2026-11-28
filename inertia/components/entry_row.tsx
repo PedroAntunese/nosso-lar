@@ -48,6 +48,7 @@ export function EntryRow({
       {onSelect ? (
         <button
           type="button"
+          data-needs-online
           onClick={onSelect}
           aria-label={`Editar ${label.toLowerCase()} de ${dayMonth(entry.occurredOn)}`}
           className="-mx-2 flex min-h-11 w-[calc(100%+1rem)] items-center gap-3 rounded-2xl px-2 py-2.5 hover:bg-surface"

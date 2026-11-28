@@ -29,6 +29,7 @@ export default function Contas({ totalCents, accounts, archivedAccounts }: Props
 
       <Link
         href="/contas/nova"
+        data-needs-online
         className="mt-3 flex h-16 w-full items-center justify-center gap-2 rounded-3xl border border-dashed border-line text-sm font-medium text-muted hover:border-accent/60 hover:text-ink"
       >
         <Plus className="size-4" aria-hidden />

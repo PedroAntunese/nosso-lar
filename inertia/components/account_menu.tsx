@@ -2,6 +2,7 @@ import { Link, usePage } from '@inertiajs/react'
 import type { SharedProps } from '@adonisjs/inertia/types'
 import { Heart, LogOut, QrCode } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
+import { clearOfflinePages } from '~/lib/offline'
 
 /**
  * Avatares do casal no topo do painel. O primeiro é você (iniciais reais) e
@@ -78,6 +79,8 @@ export function AccountMenu() {
             href="/sair"
             method="post"
             as="button"
+            data-needs-online
+            onClick={() => void clearOfflinePages()}
             role="menuitem"
             className="flex min-h-11 w-full items-center gap-2 rounded-xl px-3 text-sm font-medium text-ink hover:bg-surface-2"
           >

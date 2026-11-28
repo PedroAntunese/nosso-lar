@@ -1,6 +1,7 @@
 import { Link, usePage } from '@inertiajs/react'
 import { ChartSpline, ChevronLeft, House, Sofa, Wallet, type LucideIcon } from 'lucide-react'
 import type { ReactNode } from 'react'
+import { OfflineBanner } from '~/components/offline_banner'
 
 const TABS: { href: string; label: string; icon: LucideIcon }[] = [
   { href: '/', label: 'Painel', icon: House },
@@ -13,6 +14,7 @@ const TABS: { href: string; label: string; icon: LucideIcon }[] = [
 export function AppShell({ children }: { children: ReactNode }) {
   return (
     <div className="relative mx-auto min-h-dvh w-full max-w-[430px] bg-canvas pb-28 md:my-6 md:min-h-[calc(100dvh-3rem)] md:rounded-[40px] md:border md:border-line">
+      <OfflineBanner />
       <main className="px-5 pt-[max(env(safe-area-inset-top),1.5rem)]">{children}</main>
       <BottomNav />
     </div>

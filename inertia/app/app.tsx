@@ -6,8 +6,13 @@ import '../css/app.css'
 import { createRoot } from 'react-dom/client'
 import { createInertiaApp } from '@inertiajs/react'
 import { resolvePageComponent } from '@adonisjs/inertia/helpers'
+import { registerServiceWorker } from '~/lib/offline'
 
 const appName = import.meta.env.VITE_APP_NAME || 'Nosso Lar'
+
+const pages = import.meta.glob('../pages/**/*.tsx')
+
+registerServiceWorker(pages)
 
 createInertiaApp({
   progress: { color: '#8b7cff' },
@@ -15,7 +20,7 @@ createInertiaApp({
   title: (title) => (title ? `${title} · ${appName}` : appName),
 
   resolve: (name) => {
-    return resolvePageComponent(`../pages/${name}.tsx`, import.meta.glob('../pages/**/*.tsx'))
+    return resolvePageComponent(`../pages/${name}.tsx`, pages)
   },
 
   setup({ el, App, props }) {

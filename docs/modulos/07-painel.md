@@ -31,8 +31,34 @@ Tela inicial: em poucos segundos, o casal vê quanto tem, quanto falta e o que p
 
 ## Offline
 
-O painel é a principal tela de consulta offline do PWA: mostra os últimos dados carregados, com a
-data da última atualização visível.
+O painel é a principal tela de consulta offline do PWA (D01, D27): mostra os últimos dados
+carregados, com a data da última atualização visível. Contas, Evolução e Cômodos, e as telas de
+detalhe já visitadas, funcionam do mesmo jeito.
+
+- **Instalável:** `public/manifest.webmanifest` (Nosso Lar, `standalone`, `#0b0b0f`, pt-BR) e ícones
+  em `public/icons/` (192, 512 e maskable), gerados por `node resources/pwa/gerar-icones.mjs`.
+- **Service worker** (`public/sw.js`, escrito à mão, registrado em `inertia/lib/offline.ts` só em
+  build de produção):
+  - arquivos estáticos (`/assets`, `/icons`, manifesto): cache primeiro;
+  - páginas: rede primeiro, cache se estiver offline ou o servidor não responder. O HTML e o JSON do
+    Inertia (`X-Inertia`) ficam em caches separados (`nl-pages-html-v1`, `nl-pages-data-v1`);
+  - nunca vão ao cache: POST/PUT/PATCH/DELETE, `/exportar`, `/sair`, telas de visitante
+    (`/entrar`, `/cadastro`, `/boas-vindas`), `/convite`, recargas parciais do Inertia e respostas
+    que não sejam 200 ou que tenham sido redirecionadas (sessão expirada);
+  - fotos (`/fotos/:id`) só entram no cache quando o servidor as entregou ao usuário logado (a rota
+    já confere o casal) e saem junto com as páginas;
+  - ao sair, entrar ou criar conta (POST `/sair`, `/entrar`, `/cadastro`), os caches de páginas são
+    apagados; o botão "Sair" também os apaga no aparelho, antes do pedido;
+  - página nunca aberta e sem rede: o HTML mostra "Sem conexão"; no Inertia, a resposta 409 +
+    `X-Inertia-Location` leva à mesma tela.
+- **Faixa "Offline · dados de dd/mm/aaaa hh:mm"** (`offline_banner.tsx`, dentro do `AppShell`):
+  aparece quando a página veio do cache (o service worker grava `offlineSnapshot` nas props) ou o
+  aparelho está sem rede. Volta ao dado fresco sozinha: ao receber o evento `online` e, com o
+  servidor fora do ar, a cada 20 s.
+- **Lançar, fechar e editar ficam bloqueados offline (D27):** os controles marcados com
+  `data-needs-online` e os botões de envio de formulário ficam apagados e com `aria-disabled`; além
+  disso, qualquer envio do Inertia que não seja GET é cancelado enquanto offline. Telas novas que
+  gravem algo devem marcar seus botões de ação com `data-needs-online`.
 
 ## Decisões aplicadas
 

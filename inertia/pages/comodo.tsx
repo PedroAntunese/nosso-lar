@@ -102,6 +102,7 @@ export default function Comodo({ room, progress, items }: Props) {
       ) : (
         <button
           type="button"
+          data-needs-online
           onClick={() => setAdding(true)}
           className="mt-6 flex h-16 w-full items-center justify-center gap-2 rounded-3xl border border-dashed border-line text-sm font-medium text-muted hover:border-accent/60 hover:text-ink"
         >

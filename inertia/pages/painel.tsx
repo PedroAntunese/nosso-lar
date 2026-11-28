@@ -91,6 +91,7 @@ export default function Painel({
       {noAccounts ? (
         <Link
           href="/contas/nova"
+          data-needs-online
           className="mt-6 flex h-32 flex-col items-center justify-center gap-1 rounded-3xl border border-dashed border-line text-center hover:border-accent/60"
         >
           <span className="text-sm font-semibold">Crie sua primeira conta</span>
@@ -105,6 +106,7 @@ export default function Painel({
           <button
             key={label}
             type="button"
+            data-needs-online
             disabled={Boolean(type) && noAccounts}
             onClick={type ? () => setSheet({ type }) : () => setClosingOpen(true)}
             className="group flex flex-col items-center gap-2 text-xs font-medium text-muted hover:text-ink disabled:opacity-40"

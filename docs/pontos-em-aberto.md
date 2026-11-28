@@ -260,3 +260,43 @@ registra aqui, no formato abaixo, em vez de mudar `decisoes.md`.
   "Fechado em" vira data e hora (`dd/mm/aaaa hh:mm`) no horário do servidor, sem fuso. Sem meta
   cadastrada, a aba Meta sai só com o cabeçalho. "Falta" nunca é negativo.
 - Onde mudar: `toSheetDate`, `toSheetDateTime` e `goalSheet` em `app/services/export_rows.ts`.
+
+### P35. O que o cache offline guarda e quando limpa (tarefa T9)
+- Situação: D27 pede consulta offline, mas não diz quais telas entram no cache nem quando esvaziá-lo.
+- Escolha provisória: entram só as telas do app já visitadas (HTML e JSON do Inertia) e as fotos que
+  o servidor entregou ao usuário logado. Ficam de fora a exportação, as telas de visitante e o convite
+  (o QR do convite pode ser revogado). O cache de páginas é apagado ao sair, ao entrar e ao criar
+  conta, para o dado de um casal nunca aparecer para outro usuário do mesmo aparelho. Sessão expirada
+  não é guardada, mas também não apaga o cache.
+- Onde mudar: `NEVER_CACHE_PREFIXES` e `SESSION_CHANGE_PATHS` em `public/sw.js`.
+
+### P36. Data mostrada na faixa offline (tarefa T9)
+- Situação: a spec manda mostrar a data da última atualização, sem dizer qual.
+- Escolha provisória: a data e hora em que aquela tela foi baixada pela última vez, no relógio do
+  aparelho. Uma tela aberta sem rede que já estava na memória mostra a hora em que foi carregada.
+- Onde mudar: `markSnapshot` em `public/sw.js` e `offline_banner.tsx`.
+
+### P37. Como o bloqueio de edição offline funciona (tarefa T9)
+- Situação: D27 manda desabilitar lançar, fechar e editar offline, sem listar os controles.
+- Escolha provisória: botões de ação e links para telas de edição levam `data-needs-online` (apagados
+  e inertes offline); botões de envio de formulário são apagados por CSS; e o Inertia cancela
+  qualquer envio não-GET offline, mesmo em controle que alguém esqueça de marcar. Telas de formulário
+  (`/contas/nova`, `/meta` etc.) só abrem offline se já tiverem sido visitadas.
+- Onde mudar: `inertia/components/offline_banner.tsx` e a regra `[data-needs-online]` em
+  `inertia/css/app.css`.
+
+### P38. Service worker escrito à mão, sem vite-plugin-pwa (tarefa T9)
+- Situação: a tarefa aceita as duas opções; o plugin geraria pré-cache, mas não cobre as regras de
+  HTML e JSON do Inertia separados nem a limpeza ao sair.
+- Escolha provisória: `public/sw.js` à mão (nenhum pacote novo). O código das telas entra no cache
+  no primeiro uso e uma busca em segundo plano baixa o das demais telas depois do primeiro acesso.
+  Ao mudar o service worker, suba `VERSION` para descartar os caches antigos.
+- Onde mudar: `public/sw.js`, `registerServiceWorker` em `inertia/lib/offline.ts`.
+
+### P39. O service worker só existe em build de produção (tarefa T9)
+- Situação: o `.env.example` traz `NODE_ENV=development`, e o Vite lê esse valor: `npx vite build`
+  com ele gera um build em modo de desenvolvimento, sem o registro do service worker.
+- Escolha provisória: registrar só quando `import.meta.env.PROD` (no `vite dev` um cache atrapalharia).
+  Para testar ou publicar, gere o build com `NODE_ENV=production npx vite build` e suba o servidor com
+  `NODE_ENV=production`.
+- Onde mudar: `registerServiceWorker` em `inertia/lib/offline.ts`.

@@ -82,3 +82,12 @@
     outline-offset: 2px;
   }
 }
+
+/* Offline (D27): lançar, fechar e editar exigem internet. O bloqueio real é feito em
+   offline_banner.tsx; aqui só o aspecto. */
+html[data-offline] [data-needs-online],
+html[data-offline] form button[type='submit'] {
+  opacity: 0.4;
+  pointer-events: none;
+  cursor: not-allowed;
+}
