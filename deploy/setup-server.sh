@@ -174,7 +174,8 @@ else
 NODE_ENV=production
 HOST=127.0.0.1
 PORT=3333
-TZ=UTC
+# Fuso do casal: "hoje" (mês atual, fechamentos) segue o relógio de Brasília (R2).
+TZ=America/Sao_Paulo
 LOG_LEVEL=info
 SESSION_DRIVER=cookie
 

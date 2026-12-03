@@ -48,12 +48,12 @@ Na sua máquina: Git Bash com `ssh`, `scp`, `tar`, Node e `npm` (os mesmos de de
    | `HOST` / `PORT` | `127.0.0.1` / `3333` | só o Caddy fala com o app |
    | `APP_URL` | `https://IP.sslip.io` | usada no QR Code do convite; tem de ser a URL pública com `https` |
    | `APP_KEY` | gerada aleatória | cifra cookies e sessões. **Guarde uma cópia**; se mudar, todos são deslogados |
-   | `TZ` | `UTC` | veja a nota abaixo |
+   | `TZ` | `America/Sao_Paulo` | veja a nota abaixo |
    | `SESSION_DRIVER` | `cookie` | sessão dentro do cookie, sem estado no servidor |
 
-   > **Fuso horário.** Com `TZ=UTC`, as regras de "hoje" (fechar o mês, mês atual) viram o dia
-   > 3 horas antes do relógio de Brasília (R2). Se isso incomodar, troque para
-   > `TZ=America/Sao_Paulo` e reinicie (`sudo systemctl restart nosso-lar`).
+   > **Fuso horário.** O servidor usa `TZ=America/Sao_Paulo` para que "hoje" (fechar o mês, mês
+   > atual) siga o relógio de Brasília (R2). Com `UTC`, o dia viraria às 21h. Defina isso antes de
+   > ter dados: trocar depois desloca a leitura dos horários já gravados.
 
 3. Faça o primeiro deploy (próxima seção). O serviço só sobe depois dele.
 
