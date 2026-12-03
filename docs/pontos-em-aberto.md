@@ -75,7 +75,7 @@ registra aqui, no formato abaixo, em vez de mudar `decisoes.md`.
 - Em produção (D05): `tmp/` e `storage/` de cada release são symlinks para
   `/srv/nosso-lar/shared/`. Um cron diário (03:15 UTC) copia o banco com `sqlite3 .backup` e
   empacota `shared/storage` em `/srv/nosso-lar/backups`, guardando 14 dias. É cópia no mesmo disco:
-  baixe de vez em quando para outro lugar. Restauração em [deploy-oracle.md](deploy-oracle.md).
+  baixe de vez em quando para outro lugar. Restauração em [deploy-gcp.md](deploy-gcp.md).
 - Onde mudar: `uploadsDir` em `app/services/photo_storage.ts`; backup em `deploy/setup-server.sh`.
 
 ### P09. Saldo negativo é conferido no saldo total, não dia a dia (tarefa T3)

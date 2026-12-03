@@ -9,10 +9,11 @@ Registro do que já foi decidido. Quando uma decisão mudar, atualize aqui e no 
 - **D02. Banco:** SQLite. Suficiente para um casal, um arquivo só, backup simples.
 - **D03. Fotos:** gravadas em disco local e servidas por rota autenticada. Sem S3.
 - **D04. Repositório próprio**, separado do app de casamento.
-- **D05. Primeira versão** numa VM da Oracle Cloud no plano gratuito, para demonstração e testes.
-  Ubuntu 24.04 (ARM ou AMD), Node 22, Caddy na frente com HTTPS automático (`<IP>.sslip.io` ou
+- **D05. Primeira versão** numa VM e2-micro do free tier do Google Cloud, para demonstração e testes
+  (revisado em 2026-12-03: o cadastro da Oracle Cloud no Brasil passou a exigir CNPJ).
+  Ubuntu 24.04, Node 22, Caddy na frente com HTTPS automático (`<IP>.sslip.io` ou
   domínio próprio) e o app em `127.0.0.1:3333` sob systemd. Scripts e passo a passo em
-  [deploy-oracle.md](deploy-oracle.md).
+  [deploy-gcp.md](deploy-gcp.md).
 
 ## Dinheiro
 

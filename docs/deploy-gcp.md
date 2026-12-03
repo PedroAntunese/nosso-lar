@@ -1,6 +1,6 @@
-# Deploy na VM da Oracle Cloud
+# Deploy no Google Cloud (e2-micro gratuita)
 
-Como colocar o Nosso Lar no ar numa VM "Always Free" da Oracle (D05), com SQLite no próprio
+Como colocar o Nosso Lar no ar numa VM e2-micro do free tier do Google Cloud (D05), com SQLite no próprio
 servidor (D02) e fotos em disco (D03). Os scripts ficam em `deploy/`:
 
 | Script | Onde roda | Para quê |
@@ -10,10 +10,16 @@ servidor (D02) e fotos em disco (D03). Os scripts ficam em `deploy/`:
 
 ## O que o servidor precisa ter
 
-- **Ubuntu 24.04**, ARM (Ampere A1) ou AMD (E2.1.Micro, 1 GB de RAM): os scripts servem para os dois.
-- **IP público** e a **chave SSH** do usuário `ubuntu` (você precisa conseguir entrar com `ssh`).
-- **Portas 80 e 443 liberadas na Security List da VCN** (regra de entrada TCP, origem `0.0.0.0/0`).
-  O firewall interno da máquina o `setup-server.sh` abre sozinho.
+- **e2-micro** (1 GB de RAM) numa região do free tier: `us-west1`, `us-central1` ou `us-east1`.
+- **Ubuntu 24.04 LTS** (x86/64), **disco padrão** ("Standard persistent disk") de até 30 GB.
+  O disco "Balanced", que vem marcado por padrão, é cobrado.
+- **IP externo**, de preferência **estático** (o efêmero muda quando a VM é parada e ligada, e o
+  endereço `IP.sslip.io` muda junto).
+- **"Allow HTTP traffic" e "Allow HTTPS traffic"** marcados na VM (firewall da VPC, portas 80/443).
+- **Chave SSH** cadastrada na VM. O `USUARIO` dos comandos abaixo é o nome que aparece no fim da
+  chave pública (ex.: `ssh-ed25519 AAAA... pedro` → `pedro`).
+
+Os scripts também servem para qualquer outra VM Ubuntu 24.04 (por exemplo, a da Oracle).
 
 Na sua máquina: Git Bash com `ssh`, `scp`, `tar`, Node e `npm` (os mesmos de desenvolvimento).
 
@@ -22,8 +28,8 @@ Na sua máquina: Git Bash com `ssh`, `scp`, `tar`, Node e `npm` (os mesmos de de
 1. Copie o script para o servidor e rode (troque `IP` e o caminho da chave):
 
    ```sh
-   scp -i ~/.ssh/oracle.key deploy/setup-server.sh ubuntu@IP:
-   ssh -i ~/.ssh/oracle.key ubuntu@IP 'bash setup-server.sh'
+   scp -i ~/.ssh/nossolar deploy/setup-server.sh USUARIO@IP:
+   ssh -i ~/.ssh/nossolar USUARIO@IP 'bash setup-server.sh'
    ```
 
    Sem domínio próprio, nada mais a informar: o endereço será `https://IP.sslip.io` (o
@@ -31,15 +37,15 @@ Na sua máquina: Git Bash com `ssh`, `scp`, `tar`, Node e `npm` (os mesmos de de
    HTTPS sozinho). Com domínio próprio, veja [Trocar para domínio próprio](#trocar-para-domínio-próprio).
 
    O script instala Node 22, Caddy, `sqlite3` e ferramentas de compilação; cria 2 GB de swap se
-   não houver; abre as portas 80/443 no `iptables` da imagem da Oracle (antes da regra `REJECT`,
-   com `netfilter-persistent save`); cria o usuário `nossolar`, as pastas, o `.env`, o serviço
+   não houver; reforça as portas 80/443 no `iptables` da VM (no Google Cloud ele já aceita tudo; na Oracle
+   as regras entram antes do `REJECT`, com `netfilter-persistent save`); cria o usuário `nossolar`, as pastas, o `.env`, o serviço
    `nosso-lar` e o backup diário. Pode rodar de novo sem medo: não sobrescreve `.env`, banco nem fotos.
 
 2. Confira o `.env` que ele criou e ajuste se precisar:
 
    ```sh
-   ssh -i ~/.ssh/oracle.key ubuntu@IP 'sudo cat /srv/nosso-lar/shared/.env'
-   ssh -t -i ~/.ssh/oracle.key ubuntu@IP 'sudo nano /srv/nosso-lar/shared/.env'
+   ssh -i ~/.ssh/nossolar USUARIO@IP 'sudo cat /srv/nosso-lar/shared/.env'
+   ssh -t -i ~/.ssh/nossolar USUARIO@IP 'sudo nano /srv/nosso-lar/shared/.env'
    ```
 
    | Variável | Valor | Observação |
@@ -62,7 +68,7 @@ Na sua máquina: Git Bash com `ssh`, `scp`, `tar`, Node e `npm` (os mesmos de de
 Na raiz do projeto, no Git Bash:
 
 ```sh
-SERVER=ubuntu@IP SSH_KEY=~/.ssh/oracle.key bash deploy/deploy.sh
+SERVER=USUARIO@IP SSH_KEY=~/.ssh/nossolar bash deploy/deploy.sh
 ```
 
 O script:
@@ -72,7 +78,7 @@ O script:
 2. empacota `build/` (sem `node_modules`, `.env`, `tmp`, `storage`) e envia por `scp` para uma
    release nova em `/srv/nosso-lar/releases/AAAAMMDDHHMMSS`;
 3. no servidor, roda `npm ci --omit=dev` (compila o `better-sqlite3` e baixa o `sharp` para a
-   arquitetura de lá; na micro de 1 GB pode levar alguns minutos);
+   arquitetura de lá; na e2-micro pode levar alguns minutos);
 4. liga `tmp/`, `storage/` e `.env` da release a `/srv/nosso-lar/shared/` por symlink, então o
    banco (`tmp/db.sqlite3`) e as fotos (`storage/uploads`) sobrevivem a qualquer troca de versão;
 5. faz um backup, roda `node ace migration:run --force` e sobe a release numa porta de teste
@@ -92,7 +98,7 @@ conta em `/cadastro`.
 ### Voltar para a versão anterior
 
 ```sh
-ssh -i ~/.ssh/oracle.key ubuntu@IP
+ssh -i ~/.ssh/nossolar USUARIO@IP
 ls /srv/nosso-lar/releases                     # escolha uma anterior
 sudo ln -sfn /srv/nosso-lar/releases/AAAAMMDDHHMMSS /srv/nosso-lar/current
 sudo systemctl restart nosso-lar
@@ -131,7 +137,7 @@ sudo -u nossolar /usr/local/bin/nosso-lar-backup
 (na sua máquina):
 
 ```sh
-ssh -i ~/.ssh/oracle.key ubuntu@IP 'sudo tar -cf - -C /srv/nosso-lar backups' > backups-nosso-lar.tar
+ssh -i ~/.ssh/nossolar USUARIO@IP 'sudo tar -cf - -C /srv/nosso-lar backups' > backups-nosso-lar.tar
 ```
 
 ### Restaurar
@@ -156,8 +162,8 @@ sudo systemctl start nosso-lar
    linha `APP_URL` do `.env` e recarrega o Caddy:
 
    ```sh
-   ssh -i ~/.ssh/oracle.key ubuntu@IP 'DOMAIN=casa.exemplo.com.br bash setup-server.sh'
-   ssh -i ~/.ssh/oracle.key ubuntu@IP 'sudo systemctl restart nosso-lar'
+   ssh -i ~/.ssh/nossolar USUARIO@IP 'DOMAIN=casa.exemplo.com.br bash setup-server.sh'
+   ssh -i ~/.ssh/nossolar USUARIO@IP 'sudo systemctl restart nosso-lar'
    ```
 
    (Se o `setup-server.sh` não estiver mais na home do servidor, copie de novo com `scp`.)
@@ -193,7 +199,8 @@ pelo endereço antigo precisa instalar de novo pelo novo, e as sessões do ender
 
 | Sintoma | Causa provável |
 | --- | --- |
-| `https://IP.sslip.io` não abre | portas 80/443 não liberadas na Security List da VCN; veja `journalctl -u caddy` |
+| `https://IP.sslip.io` não abre | "Allow HTTP/HTTPS traffic" desmarcados na VM; veja `journalctl -u caddy` |
+| O endereço mudou sozinho | o IP era efêmero e a VM foi parada; promova para estático e rode o setup com `DOMAIN=NOVOIP.sslip.io` |
 | Entra mas o login "não pega" | acesso por `http://`; use sempre o endereço `https://` (cookie `secure`) |
 | `502` do Caddy | o serviço caiu: `journalctl -u nosso-lar -n 50` |
 | QR do convite com endereço errado | `APP_URL` do `.env` desatualizada |

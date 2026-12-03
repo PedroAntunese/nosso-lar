@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
-# Nosso Lar: preparo único do servidor (Ubuntu 24.04, Oracle Cloud Always Free).
+# Nosso Lar: preparo único do servidor (Ubuntu 24.04; feito para a e2-micro gratuita do
+# Google Cloud, mas serve em qualquer VM Ubuntu, inclusive a da Oracle).
 #
-# Rode como o usuário `ubuntu` (com sudo), na própria VM:
+# Rode com o seu usuário da VM (com sudo), na própria VM:
 #   bash setup-server.sh
 #   DOMAIN=casa.exemplo.com.br bash setup-server.sh   # domínio próprio em vez de <IP>.sslip.io
 #
@@ -83,9 +84,10 @@ else
 fi
 
 # ---------------------------------------------------------------------------
-log "5/9 Firewall (iptables da imagem Ubuntu da Oracle)"
-# A imagem vem com regras que aceitam só a porta 22 e terminam num REJECT.
-# Abrimos 80 e 443 ANTES dessa regra (sem ufw por cima, que brigaria com ela).
+log "5/9 Firewall interno (iptables)"
+# No Google Cloud o iptables da VM já aceita tudo (quem filtra é o firewall da VPC, no console),
+# então estas regras só reforçam. A imagem da Oracle, ao contrário, termina num REJECT: as
+# portas 80 e 443 entram ANTES dele (sem ufw por cima, que brigaria com essas regras).
 abrir_porta() {
   local porta="$1"
   if sudo iptables -C INPUT -p tcp --dport "$porta" -m state --state NEW -j ACCEPT 2>/dev/null; then
@@ -138,8 +140,14 @@ CADDYFILE="/etc/caddy/Caddyfile"
 DOMAIN_INFORMADO="${DOMAIN:-}"
 
 descobrir_ip() {
-  # 1) metadados da Oracle (sem depender de site externo); 2) serviços de "qual é meu IP".
+  # 1) metadados do Google Cloud; 2) da Oracle; 3) serviços de "qual é meu IP".
   local ip
+  local gcp='http://metadata.google.internal/computeMetadata/v1/instance/network-interfaces/0/access-configs/0/external-ip'
+  ip="$(curl -fsS --max-time 5 -H 'Metadata-Flavor: Google' "$gcp" 2>/dev/null || true)"
+  if [ -n "$ip" ]; then
+    printf '%s' "$ip"
+    return
+  fi
   ip="$(curl -fsS --max-time 5 -H 'Authorization: Bearer Oracle' http://169.254.169.254/opc/v2/vnics/ 2>/dev/null \
     | sed -n 's/.*"publicIp"[[:space:]]*:[[:space:]]*"\([0-9.]*\)".*/\1/p' | head -1 || true)"
   [ -n "$ip" ] || ip="$(curl -fsS --max-time 5 https://api.ipify.org 2>/dev/null || true)"
@@ -301,7 +309,8 @@ Servidor pronto.
   Arquivo .env    : ${BASE}/shared/.env  (confira o APP_URL)
   Backups         : ${BASE}/backups
 
-Próximo passo, na sua máquina: SERVER=ubuntu@<IP> SSH_KEY=<chave> bash deploy/deploy.sh
+Próximo passo, na sua máquina: SERVER=<usuario>@<IP> SSH_KEY=<chave> bash deploy/deploy.sh
 
-Lembrete: libere as portas 80 e 443 também na Security List da VCN (console da Oracle).
+Lembrete: as portas 80 e 443 precisam estar liberadas também no firewall do provedor
+(Google Cloud: "Allow HTTP/HTTPS traffic" na VM).
 FIM

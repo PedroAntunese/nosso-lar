@@ -35,9 +35,9 @@ NODE_ENV=production node ace build
 O service worker do PWA (consulta offline) só é registrado no build de produção, e o Vite lê o
 `NODE_ENV` do `.env`: sem `NODE_ENV=production`, o build sai sem o modo offline (P39).
 
-## Deploy (Oracle Cloud)
+## Deploy (Google Cloud)
 
-Scripts em `deploy/` e passo a passo em [docs/deploy-oracle.md](docs/deploy-oracle.md): servidor
+Scripts em `deploy/` e passo a passo em [docs/deploy-gcp.md](docs/deploy-gcp.md): servidor
 Ubuntu 24.04 com Caddy (HTTPS automático via `<IP>.sslip.io`), SQLite e fotos em disco, deploy por
 `deploy/deploy.sh` e backup diário.
 

@@ -2,7 +2,7 @@
 # Nosso Lar: publica uma versão nova no servidor. Rode na SUA máquina (Git Bash), na raiz
 # do projeto ou de qualquer lugar:
 #
-#   SERVER=ubuntu@203.0.113.10 SSH_KEY=~/.ssh/oracle.key bash deploy/deploy.sh
+#   SERVER=pedro@203.0.113.10 SSH_KEY=~/.ssh/nossolar bash deploy/deploy.sh
 #
 # Variáveis:
 #   SERVER       obrigatória. usuario@ip do servidor (o mesmo do setup-server.sh)
@@ -26,7 +26,7 @@ KEEP="${KEEP:-5}"
 SKIP_BUILD="${SKIP_BUILD:-0}"
 BASE="/srv/nosso-lar"
 
-[ -n "$SERVER" ] || die "informe o servidor: SERVER=ubuntu@IP bash deploy/deploy.sh"
+[ -n "$SERVER" ] || die "informe o servidor: SERVER=usuario@IP bash deploy/deploy.sh"
 for cmd in node npm ssh scp tar; do
   command -v "$cmd" >/dev/null || die "não encontrei '$cmd' no PATH (use o Git Bash)."
 done
