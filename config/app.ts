@@ -20,11 +20,12 @@ export const http = defineConfig({
   allowMethodSpoofing: false,
 
   /**
-   * Em produção o Caddy fica na frente (HTTPS) e fala com o app por 127.0.0.1.
-   * Confiar só em loopback faz `request.protocol()`, `request.host()` e `request.ip()`
-   * respeitarem X-Forwarded-Proto/Host/For, sem aceitar esses cabeçalhos de qualquer um.
+   * Em produção (Render) o app só é alcançável pelo proxy HTTPS deles, que preenche
+   * X-Forwarded-Proto/Host/For. Confiar nele faz `request.protocol()` devolver `https`
+   * (cookie `secure`, QR do convite). O IP do proxy não é fixo, então não dá para listá-lo.
+   * Em dev e nos testes não há proxy e os cabeçalhos não valem nada.
    */
-  trustProxy: 'loopback',
+  trustProxy: app.inProduction,
 
   /**
    * Enabling async local storage will let you access HTTP context

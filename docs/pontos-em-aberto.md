@@ -64,19 +64,21 @@ registra aqui, no formato abaixo, em vez de mudar `decisoes.md`.
   só aceitam `http://` e `https://`. Valores de item e de orçamento precisam ser maiores que zero e
   menores que R$ 100 milhões. O menor orçamento só é destacado quando há 2 ou mais; empate destaca
   todos os empatados.
-- Onde mudar: `app/services/photo_storage.ts`, `app/validators/room.ts` e `lowestQuoteIds` em
+- Onde mudar: `app/services/photo_storage.ts` (as regras valem para qualquer disco: a validação,
+  o EXIF e os 1600 px acontecem antes de gravar), `app/validators/room.ts` e `lowestQuoteIds` em
   `app/services/room_progress.ts`.
 
 ### P08. Onde ficam as fotos e o backup (tarefa T5)
-- Situação: D03 diz "disco local", sem pasta nem política de backup.
-- Escolha provisória: `storage/uploads/` na raiz do projeto (no `.gitignore`), com nome aleatório
-  (UUID) por arquivo. Os testes usam `storage/uploads-test/`. O backup do app precisa incluir
-  `storage/` junto com `tmp/db.sqlite3`.
-- Em produção (D05): `tmp/` e `storage/` de cada release são symlinks para
-  `/srv/nosso-lar/shared/`. Um cron diário (03:15 UTC) copia o banco com `sqlite3 .backup` e
-  empacota `shared/storage` em `/srv/nosso-lar/backups`, guardando 14 dias. É cópia no mesmo disco:
-  baixe de vez em quando para outro lugar. Restauração em [deploy-gcp.md](deploy-gcp.md).
-- Onde mudar: `uploadsDir` em `app/services/photo_storage.ts`; backup em `deploy/setup-server.sh`.
+- Situação: D03 não dizia pasta nem política de backup; depois, o disco do Render grátis mostrou-se
+  descartável (revisado em 2026-12-03).
+- Escolha provisória: o armazenamento é trocável (`@adonisjs/drive`, variável `DRIVE_DISK`). Em dev
+  e nos testes, `storage/uploads/` na raiz (no `.gitignore`; `storage/uploads-test/` nos testes),
+  com nome aleatório (UUID) por arquivo; o backup local é copiar `storage/` junto com
+  `tmp/db.sqlite3`. Em produção, bucket privado no Supabase Storage (`s3`), com o mesmo nome UUID.
+  O plano grátis do Supabase não dá backup baixável: `pg_dump` da connection string, `aws s3 sync`
+  do bucket e a exportação do app, de vez em quando. Receitas em
+  [deploy-render.md](deploy-render.md).
+- Onde mudar: `config/drive.ts` e `app/services/photo_storage.ts`.
 
 ### P09. Saldo negativo é conferido no saldo total, não dia a dia (tarefa T3)
 - Situação: D23 proíbe deixar o saldo negativo, sem dizer se vale a cada data ou só para o saldo

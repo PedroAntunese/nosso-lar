@@ -1,8 +1,10 @@
 import { randomUUID } from 'node:crypto'
-import { mkdir, readFile, rm, writeFile } from 'node:fs/promises'
+import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
-import app from '@adonisjs/core/services/app'
+import drive from '@adonisjs/drive/services/main'
+import logger from '@adonisjs/core/services/logger'
 import sharp from 'sharp'
+import { fsUploadsDir } from '#config/drive'
 
 /** Regras de D29. */
 export const MAX_PHOTOS_PER_ITEM = 3
@@ -30,14 +32,14 @@ export class InvalidPhotoError extends Error {
 }
 
 /**
- * Pasta das fotos, fora de `public/` (D03): só a rota autenticada serve os
- * arquivos. Os testes usam outra pasta para não misturar com as de verdade.
+ * Pasta das fotos no disco `fs` (dev e testes), fora de `public/` (D03): só a rota
+ * autenticada serve os arquivos. Com `DRIVE_DISK=s3` as fotos não ficam em disco.
  */
 export function uploadsDir(): string {
-  return app.makePath('storage', app.inTest ? 'uploads-test' : 'uploads')
+  return fsUploadsDir
 }
 
-/** Caminho no disco de uma foto guardada. `name` sempre vem do banco, nunca do usuário. */
+/** Caminho no disco `fs` de uma foto guardada. `name` sempre vem do banco, nunca do usuário. */
 export function photoFilePath(name: string): string {
   return join(uploadsDir(), name)
 }
@@ -86,15 +88,45 @@ export async function storePhoto(sourcePath: string): Promise<string> {
     throw new InvalidPhotoError('Não foi possível processar essa imagem.')
   }
 
-  await mkdir(uploadsDir(), { recursive: true })
   const name = `${randomUUID()}.${FORMATS[format].ext}`
-  await writeFile(photoFilePath(name), output)
+  await drive.use().put(name, output, { contentType: FORMATS[format].contentType })
   return name
 }
 
-/** Apaga arquivos de foto. Arquivo que já não existe não é erro. */
+/** Causas de "não existe" nos dois discos: ENOENT (fs) e NoSuchKey / 404 (S3). */
+function isMissing(error: unknown): boolean {
+  const cause = (error as { cause?: Record<string, any> } | null)?.cause
+  return (
+    cause?.code === 'ENOENT' ||
+    cause?.name === 'NoSuchKey' ||
+    cause?.name === 'NotFound' ||
+    cause?.$metadata?.httpStatusCode === 404
+  )
+}
+
+/** Lê uma foto guardada. `null` se o arquivo não existe; outros erros (disco fora do ar) sobem. */
+export async function readPhoto(name: string): Promise<Buffer | null> {
+  try {
+    return Buffer.from(await drive.use().getBytes(name))
+  } catch (error) {
+    if (isMissing(error)) return null
+    throw error
+  }
+}
+
+/**
+ * Apaga arquivos de foto. Arquivo que já não existe não é erro; falha do disco também
+ * não derruba a exclusão (as linhas do banco já saíram): fica no log.
+ */
 export async function removePhotoFiles(names: readonly string[]): Promise<void> {
+  const disk = drive.use()
   await Promise.all(
-    names.map((name) => rm(photoFilePath(name), { force: true, maxRetries: 3, retryDelay: 50 }))
+    names.map(async (name) => {
+      try {
+        await disk.delete(name)
+      } catch (error) {
+        logger.error({ err: error, photo: name }, 'Não foi possível apagar o arquivo da foto')
+      }
+    })
   )
 }

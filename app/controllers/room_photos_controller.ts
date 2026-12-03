@@ -1,4 +1,3 @@
-import { access } from 'node:fs/promises'
 import type { HttpContext } from '@adonisjs/core/http'
 import db from '@adonisjs/lucid/services/db'
 import RoomItemPhoto from '#models/room_item_photo'
@@ -7,7 +6,7 @@ import {
   MAX_PHOTOS_PER_ITEM,
   PHOTO_EXTENSIONS,
   photoContentType,
-  photoFilePath,
+  readPhoto,
   removePhotoFiles,
   storePhoto,
 } from '#services/photo_storage'
@@ -73,17 +72,12 @@ export default class RoomPhotosController {
 
   async show(ctx: HttpContext) {
     const photo = await findPhoto(currentCoupleId(ctx), Number(ctx.params.id))
-    const filePath = photoFilePath(photo.path)
-
-    try {
-      await access(filePath)
-    } catch {
-      return ctx.response.notFound({ message: 'Foto não encontrada.' })
-    }
+    const content = await readPhoto(photo.path)
+    if (!content) return ctx.response.notFound({ message: 'Foto não encontrada.' })
 
     ctx.response.header('Content-Type', photoContentType(photo.path))
     ctx.response.header('Cache-Control', 'private, max-age=86400')
-    return ctx.response.download(filePath, true)
+    return ctx.response.send(content, true)
   }
 
   async destroy(ctx: HttpContext) {

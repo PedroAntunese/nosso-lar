@@ -27,6 +27,32 @@ export default await Env.create(new URL('../', import.meta.url), {
 
   /*
   |----------------------------------------------------------
+  | Banco: `sqlite` (padrão, dev e testes) ou `pg` (produção, Supabase).
+  | Com `pg`: DATABASE_URL é a connection string do Session pooler e
+  | DB_SSL_CA (opcional) é o certificado do servidor, com "\n" escapados.
+  |----------------------------------------------------------
+  */
+  DB_CONNECTION: Env.schema.enum.optional(['sqlite', 'pg'] as const),
+  DATABASE_URL: Env.schema.string.optional(),
+  DB_SSL_CA: Env.schema.string.optional(),
+  // `false` desliga o TLS: só para um Postgres local de desenvolvimento, que em geral não o tem.
+  DB_SSL: Env.schema.boolean.optional(),
+
+  /*
+  |----------------------------------------------------------
+  | Onde ficam as fotos: `fs` (padrão, pasta storage/) ou `s3` (Supabase
+  | Storage, pela API compatível com S3; bucket privado).
+  |----------------------------------------------------------
+  */
+  DRIVE_DISK: Env.schema.enum.optional(['fs', 's3'] as const),
+  S3_ENDPOINT: Env.schema.string.optional({ format: 'url', tld: false, protocol: true }),
+  S3_REGION: Env.schema.string.optional(),
+  S3_BUCKET: Env.schema.string.optional(),
+  S3_ACCESS_KEY_ID: Env.schema.string.optional(),
+  S3_SECRET_ACCESS_KEY: Env.schema.string.optional(),
+
+  /*
+  |----------------------------------------------------------
   | URL pública do app (ex.: https://nossolar.example), usada no QR do
   | convite. Sem ela, vale a origem da requisição.
   |----------------------------------------------------------

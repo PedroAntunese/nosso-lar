@@ -34,6 +34,12 @@ router.where('month', { match: /^\d{4}-(0[1-9]|1[0-2])$/ })
 const InvitesController = () => import('#controllers/invites_controller')
 
 /*
+| Saúde: o Render chama esta rota para saber se o app subiu. Aberta, leve e sem banco
+| (o plano grátis adormece o app; a checagem não deve depender de nada externo).
+*/
+router.get('/saude', ({ response }) => response.ok({ status: 'ok' })).as('health')
+
+/*
 | Visitante: só quem não está logado. Logado vai para o painel.
 */
 router

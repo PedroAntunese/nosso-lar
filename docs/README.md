@@ -8,7 +8,7 @@ fechamento mensal, meta e os cômodos a mobiliar.
 - [Decisões](decisoes.md): o que já está fechado e por quê
 - [Pontos em aberto](pontos-em-aberto.md): o que falta decidir, em ordem de importância
 - [Design](design.md): direção visual, tokens e componentes
-- [Deploy no Google Cloud](deploy-gcp.md): servidor, deploy, logs e backup
+- [Deploy no Render](deploy-render.md): Render grátis + Supabase (banco e fotos), limites e backup
 - Módulos
   1. [Casal e acesso](modulos/01-casal-e-acesso.md)
   2. [Contas](modulos/02-contas.md)
@@ -25,10 +25,10 @@ fechamento mensal, meta e os cômodos a mobiliar.
 | --- | --- |
 | Backend | AdonisJS 6 (TypeScript) |
 | Frontend | Inertia + React (sem SSR) |
-| Banco | SQLite, via Lucid |
-| Fotos | Disco local, servidas por rota autenticada (sem S3) |
+| Banco | SQLite em dev e testes; Postgres (Supabase) em produção, via Lucid |
+| Fotos | Disco local em dev; Supabase Storage (S3, bucket privado) em produção; sempre servidas por rota autenticada |
 | Cliente | PWA instalável, com consulta offline |
-| Hospedagem (v1) | VM e2-micro do Google Cloud, plano gratuito, para demonstração e testes |
+| Hospedagem (v1) | Render (plano gratuito) + Supabase (grátis), para demonstração e testes |
 
 O repositório é separado do app de casamento.
 

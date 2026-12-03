@@ -1,0 +1,60 @@
+# Blueprint do Render: produção do Nosso Lar no plano gratuito.
+# Passo a passo, com o Supabase (banco e fotos): docs/deploy-render.md
+#
+# O disco do plano grátis é apagado a cada deploy, reinício e adormecimento. Por isso nada
+# persistente fica nele: o banco é o Postgres do Supabase e as fotos vão para o Supabase Storage.
+services:
+  - type: web
+    name: nosso-lar
+    runtime: node
+    plan: free
+    # Virgínia (EUA leste) é a região gratuita mais próxima do Brasil; o Supabase deve ficar
+    # na mesma região (East US / N. Virginia) para a latência app-banco ser mínima.
+    region: virginia
+    healthCheckPath: /saude
+    # `--include=dev` porque o Render define NODE_ENV=production já no build, e o npm
+    # pularia o TypeScript e o Vite. O build/ recebe só as dependências de produção.
+    buildCommand: >-
+      npm ci --include=dev
+      && NODE_ENV=production node ace build
+      && cd build
+      && npm ci --omit=dev
+    # As migrações rodam a cada início (no grátis não há pre-deploy); sem pendências, não fazem nada.
+    startCommand: cd build && node ace migration:run --force && node bin/server.js
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: NODE_ENV
+        value: production
+      - key: HOST
+        value: 0.0.0.0
+      # PORT vem do Render (10000).
+      - key: TZ
+        value: America/Sao_Paulo
+      - key: LOG_LEVEL
+        value: info
+      - key: SESSION_DRIVER
+        value: cookie
+      - key: APP_KEY
+        generateValue: true
+      - key: DB_CONNECTION
+        value: pg
+      - key: DRIVE_DISK
+        value: s3
+      # Preenchidas no painel do Render (não vão para o repositório):
+      - key: APP_URL
+        sync: false
+      - key: DATABASE_URL
+        sync: false
+      - key: DB_SSL_CA
+        sync: false
+      - key: S3_ENDPOINT
+        sync: false
+      - key: S3_REGION
+        sync: false
+      - key: S3_BUCKET
+        sync: false
+      - key: S3_ACCESS_KEY_ID
+        sync: false
+      - key: S3_SECRET_ACCESS_KEY
+        sync: false

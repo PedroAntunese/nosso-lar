@@ -128,7 +128,10 @@ test.group('Modelos e restrições do banco', () => {
     }
 
     await MonthlyClosure.create(values)
-    await assert.rejects(() => MonthlyClosure.create(values))
+    // No Postgres um erro derruba a transação do teste inteira; a de dentro vira um savepoint.
+    await assert.rejects(() =>
+      db.transaction((trx) => MonthlyClosure.create(values, { client: trx }))
+    )
 
     // outro mês da mesma conta, e o mesmo mês de outra conta, são permitidos
     await MonthlyClosure.create({ ...values, month: '2026-11' })

@@ -6,14 +6,22 @@ Registro do que já foi decidido. Quando uma decisão mudar, atualize aqui e no 
 
 - **D01. Stack:** AdonisJS 6 + Inertia + React + TypeScript, como PWA instalável com consulta
   offline.
-- **D02. Banco:** SQLite. Suficiente para um casal, um arquivo só, backup simples.
-- **D03. Fotos:** gravadas em disco local e servidas por rota autenticada. Sem S3.
+- **D02. Banco:** SQLite em desenvolvimento e nos testes (suficiente para um casal, um arquivo só);
+  **Postgres do Supabase em produção** (revisado em 2026-12-03: o disco do plano grátis do Render é
+  apagado a cada deploy, então o SQLite não pode ficar lá). Escolha por `DB_CONNECTION`
+  (`sqlite` padrão | `pg`), com a connection string do Session pooler. As mesmas migrações valem
+  para os dois; a suíte inteira roda nos dois.
+- **D03. Fotos:** servidas sempre por rota autenticada, nunca por URL pública. Guardadas em disco
+  local em desenvolvimento e nos testes (`storage/uploads`) e no **Supabase Storage** em produção
+  (bucket privado, pela API compatível com S3; revisado em 2026-12-03, pelo mesmo motivo da D02).
+  Escolha por `DRIVE_DISK` (`fs` padrão | `s3`), com o `@adonisjs/drive`.
 - **D04. Repositório próprio**, separado do app de casamento.
-- **D05. Primeira versão** numa VM e2-micro do free tier do Google Cloud, para demonstração e testes
-  (revisado em 2026-12-03: o cadastro da Oracle Cloud no Brasil passou a exigir CNPJ).
-  Ubuntu 24.04, Node 22, Caddy na frente com HTTPS automático (`<IP>.sslip.io` ou
-  domínio próprio) e o app em `127.0.0.1:3333` sob systemd. Scripts e passo a passo em
-  [deploy-gcp.md](deploy-gcp.md).
+- **D05. Primeira versão** no plano gratuito do **Render** (web service Node, região Virginia), com
+  o **Supabase** grátis para banco e fotos, para demonstração e testes (revisado em 2026-12-03: a
+  Oracle Cloud pediu CNPJ e o Google Cloud pediu pré-pagamento). O app dorme após 15 minutos sem
+  uso e o Supabase pausa após 1 semana sem uso. O Supabase fica na mesma região do Render
+  (`us-east-1`), porque cada tela faz várias consultas. Blueprint em `render.yaml` e passo a passo em
+  [deploy-render.md](deploy-render.md).
 
 ## Dinheiro
 

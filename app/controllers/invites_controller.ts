@@ -160,7 +160,8 @@ export default class InvitesController {
           .where('id', invite.id)
           .whereNull('used_at')
           .update({
-            used_at: DateTime.now().toFormat('yyyy-MM-dd HH:mm:ss'),
+            // No formato do banco em uso: no Postgres leva o fuso (sem ele valeria o da sessão).
+            used_at: DateTime.now().toFormat(trx.dialect.dateTimeFormat),
             used_by: created.id,
           })
         if (!claimed) throw new InviteRefused('used')
