@@ -20,6 +20,13 @@ export const http = defineConfig({
   allowMethodSpoofing: false,
 
   /**
+   * Em produção o Caddy fica na frente (HTTPS) e fala com o app por 127.0.0.1.
+   * Confiar só em loopback faz `request.protocol()`, `request.host()` e `request.ip()`
+   * respeitarem X-Forwarded-Proto/Host/For, sem aceitar esses cabeçalhos de qualquer um.
+   */
+  trustProxy: 'loopback',
+
+  /**
    * Enabling async local storage will let you access HTTP context
    * from anywhere inside your application.
    */

@@ -8,6 +8,7 @@ fechamento mensal, meta e os cômodos a mobiliar.
 - [Decisões](decisoes.md): o que já está fechado e por quê
 - [Pontos em aberto](pontos-em-aberto.md): o que falta decidir, em ordem de importância
 - [Design](design.md): direção visual, tokens e componentes
+- [Deploy na Oracle Cloud](deploy-oracle.md): servidor, deploy, logs e backup
 - Módulos
   1. [Casal e acesso](modulos/01-casal-e-acesso.md)
   2. [Contas](modulos/02-contas.md)

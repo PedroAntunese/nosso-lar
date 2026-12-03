@@ -4,3 +4,4 @@
 *.webp binary
 *.ico binary
 *.woff2 binary
+deploy/*.sh text eol=lf

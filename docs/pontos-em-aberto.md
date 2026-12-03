@@ -72,7 +72,11 @@ registra aqui, no formato abaixo, em vez de mudar `decisoes.md`.
 - Escolha provisória: `storage/uploads/` na raiz do projeto (no `.gitignore`), com nome aleatório
   (UUID) por arquivo. Os testes usam `storage/uploads-test/`. O backup do app precisa incluir
   `storage/` junto com `tmp/db.sqlite3`.
-- Onde mudar: `uploadsDir` em `app/services/photo_storage.ts`.
+- Em produção (D05): `tmp/` e `storage/` de cada release são symlinks para
+  `/srv/nosso-lar/shared/`. Um cron diário (03:15 UTC) copia o banco com `sqlite3 .backup` e
+  empacota `shared/storage` em `/srv/nosso-lar/backups`, guardando 14 dias. É cópia no mesmo disco:
+  baixe de vez em quando para outro lugar. Restauração em [deploy-oracle.md](deploy-oracle.md).
+- Onde mudar: `uploadsDir` em `app/services/photo_storage.ts`; backup em `deploy/setup-server.sh`.
 
 ### P09. Saldo negativo é conferido no saldo total, não dia a dia (tarefa T3)
 - Situação: D23 proíbe deixar o saldo negativo, sem dizer se vale a cada data ou só para o saldo

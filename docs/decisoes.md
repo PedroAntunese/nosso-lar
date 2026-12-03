@@ -10,6 +10,9 @@ Registro do que já foi decidido. Quando uma decisão mudar, atualize aqui e no 
 - **D03. Fotos:** gravadas em disco local e servidas por rota autenticada. Sem S3.
 - **D04. Repositório próprio**, separado do app de casamento.
 - **D05. Primeira versão** numa VM da Oracle Cloud no plano gratuito, para demonstração e testes.
+  Ubuntu 24.04 (ARM ou AMD), Node 22, Caddy na frente com HTTPS automático (`<IP>.sslip.io` ou
+  domínio próprio) e o app em `127.0.0.1:3333` sob systemd. Scripts e passo a passo em
+  [deploy-oracle.md](deploy-oracle.md).
 
 ## Dinheiro
 
